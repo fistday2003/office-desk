@@ -1063,8 +1063,13 @@ body.dark .biz-switch{background:#3b2a16;border-color:#7c4a1e;color:#fbbf24}
 .fc-badge.act{background:#e2e8f0;color:#475569}
 .fc-badge.pre{background:#fef3c7;color:#b45309}
 .fc-badge.man{background:#dbeafe;color:#1d4ed8}
+/* v2.71：月份已经过完、但工作台里还没有它的单 —— 不能再叫「预测」，那会让人以为只能定目标 */
+.fc-badge.due{background:#fed7aa;color:#9a3412}
+.fc-tbl tr.fc-row-due td{background:#fff7ed}
+.fc-tbl tr.fc-row-due td:first-child{font-weight:700;color:#c2410c}
+.fc-due-sub{font-size:10.5px;color:#c2410c;font-weight:600}
 .fc-note{font-size:11.5px;color:var(--text-muted);line-height:1.85;margin-top:8px}
-/* v2.70：选月份弹窗（替掉浏览器 prompt —— 被拦一次就永久弹不出来，等于整条路走不通） */
+/* v2.70：选月份弹窗（替掉浏览器 prompt —— 被拦一次就永久弹不出来，等于整条路走不通）。v2.71：月份过没过完 ≠ 数据到没到，过完的一律能填实际数 */
 .fc-pick-t{font-size:12px;color:var(--text-secondary);margin:10px 0 5px}
 .fc-pick-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:6px}
 .fc-pick-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:6px 9px;cursor:pointer;font-family:inherit;min-height:0}
@@ -1785,7 +1790,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.70 · 2026-12-05</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.71 · 2026-12-05</div>
     </div>
   </aside>
 
@@ -2726,7 +2731,7 @@ tr:hover .fr-fwd-acts{opacity:1}
     </div>
     <div class="form-group"><label>备注</label><input type="text" id="fcMnote" placeholder="如：9月有展会，样品量异常偏高"></div>
     <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px">
-      <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:8px">这个月的目标（选填，填了就能在表格里看达成率）</div>
+      <div id="fcGoalLab" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:8px">这个月的目标（选填，填了就能在表格里看达成率）</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <div class="form-group" style="flex:1 1 140px"><label>目标订单数</label><input type="number" id="fcGorders" min="0" step="1"></div>
         <div class="form-group" style="flex:1 1 140px"><label>目标金额（USD）</label><input type="number" id="fcGamount" min="0" step="1"></div>
@@ -2740,13 +2745,13 @@ tr:hover .fr-fwd-acts{opacity:1}
   </div>
 </div>
 
-<!-- ====== 订单预测：选月份（v2.70，替代浏览器 prompt） ====== -->
+<!-- ====== 订单预测：选月份（v2.70 替代浏览器 prompt；v2.71 分出「已过完但没数据」组） ====== -->
 <div class="modal-overlay" id="modalFcPick" style="display:none">
   <div class="modal" style="width:min(520px,95vw)">
     <h3>改哪个月的数据？</h3>
     <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.75;margin:0 0 6px">
-      已经过去的月份＝改<b>实际数</b>；还没到的月份＝<b>定目标</b> / 先把已知的数填进去。
-      <b>不限于明细表里列出来的月份</b>，最早和最晚的月份都能在这里选。
+      已经过去的月份＝改<b>实际数</b>；还没到的月份＝<b>定目标</b> / 先把已知的数填进去。<br>
+      <b>过完的月份哪怕工作台里还没导它的单，也能点进去填实际数</b>（第二组就是这种）；<b>不限于明细表里列出来的月份</b>，最早和最晚的月份都能在这里选。
     </p>
     <div id="fcPickQuick"></div>
     <div class="form-group" style="margin-top:10px"><label>或者直接选一个月份</label><input type="month" id="fcPickMonthInput"></div>
@@ -2962,7 +2967,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.70';
+const APP_VERSION = 'v2.71';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -15426,7 +15431,47 @@ function fcMonthAdd(m, n){
   mo += Number(n)||0; y += Math.floor((mo-1)/12); mo = ((mo-1)%12+12)%12+1;
   return y+'-'+String(mo).padStart(2,'0');
 }
+// v2.71：一个月该按「实际」还是「预测」对待，**只看它过没过完，不看有没有源数据**。
+// 踩过的坑：12 月了，11 月的单还没导进来（或只想手工填），11 月就落进预测行、只给「定目标」——
+// 用户看着就是「11 月明明过完了，这里却不让我修正」。月份过没过完 ≠ 数据到没到，两件事。
+//   past   = 已经过完 → 一律按实际月处理，能填实际数
+//   cur    = 就是这个月（进行中）→ 也能填（填到今天的数）
+//   future = 还没到 → 定目标
+function fcMonthPhase(m){
+  const cur=fcCurMonth();
+  if(!m) return 'past';
+  if(m<cur) return 'past';
+  if(m===cur) return 'cur';
+  return 'future';
+}
 function fcMonthLabel(m){ const p=String(m||'').split('-'); return (p.length>=2 && p[0] && p[1]) ? (p[0]+'年'+Number(p[1])+'月') : (m||'—'); }
+// v2.71：这个月的手工值里有没有「实质数字」（订单 / 样品 / 大货 / 金额 / 客户）
+// 只写了一句备注、或只填了按项目的件数，不算「这个月已经有实际数」——
+// 否则光写个备注就把预测行变成「0 单的实际月」，数据看着像被清空了。
+function fcManHasNum(m){
+  const o=(fc.months||{})[m]||{};
+  return ['orders','sample','bulk','amount','buyers'].some(k=>{
+    const v=o[k];
+    return v!==undefined && v!==null && v!=='' && !isNaN(Number(v));
+  });
+}
+// v2.71：fc.months[m] 存的是「两店合计」（月度明细那一行就是全公司口径）。
+// 单店视图不能直接拿合计当自己的数，否则 all = 朗格斯 + 凡适 时同一笔被算两次。
+// 实测过代价：11 月填 115 单，12 月预测从 14 单暴涨到 200 单。
+// 占比取法：当月两店都有真实数据就用当月占比；否则用最近 3 个有数月份的平均占比；都没有就各半。
+function fcShopShare(shop, m){
+  if(!shop || shop==='all') return 1;
+  const A=fcAutoMap('all')||{}, S=fcAutoMap(shop)||{};
+  const ao=Number(((A[m]||{}).orders)||0), so=Number(((S[m]||{}).orders)||0);
+  if(ao>0 && S[m]) return Math.min(1, Math.max(0, so/ao));
+  const ms=Object.keys(A).filter(k=>Number((A[k]||{}).orders)>0).sort().slice(-3);
+  let sum=0, n=0;
+  ms.forEach(k=>{
+    const a=Number((A[k]||{}).orders)||0;
+    if(a>0 && S[k]){ sum += (Number((S[k]||{}).orders)||0)/a; n++; }
+  });
+  return n ? Math.min(1, Math.max(0, sum/n)) : 0.5;
+}
 function fcShortLabel(m){ const p=String(m||'').split('-'); return (p.length>=2&&p[0]&&p[1]) ? (String(p[0]).slice(2)+'/'+p[1]) : (m||''); }
 function fcDaysInMonth(m){ const p=String(m||'').split('-'); const y=+p[0], mo=+p[1]; if(!y||!mo) return 30; return new Date(y, mo, 0).getDate(); }
 // 源数据行：口径可切（收款=放款月份，下单=订单创建月份）
@@ -15493,9 +15538,12 @@ function fcCalOrders(shop, month, auto, monthsMan){
   const a=(auto&&auto[month])||{orders:0, sample:0, bulk:0};
   const man=(monthsMan&&monthsMan[month])||{};
   const has=v=>(v!==undefined && v!==null && v!=='' && !isNaN(Number(v)));
-  const orders=has(man.orders)?Number(man.orders):(Number(a.orders)||0);
-  const sample=has(man.sample)?Number(man.sample):(Number(a.sample)||0);
-  const bulk  =has(man.bulk)  ?Number(man.bulk)  :Math.max(0, orders-sample);
+  // v2.71：monthsMan 里存的是「两店合计」，单店要按占比拆回本店 —— 否则件数 / 款式数也会跟着双计
+  const share=(shop && shop!=='all') ? fcShopShare(shop, month) : 1;
+  const sc=v=>Math.round(Number(v)*share);
+  const orders=has(man.orders)?sc(man.orders):(Number(a.orders)||0);
+  const sample=has(man.sample)?sc(man.sample):(Number(a.sample)||0);
+  const bulk  =has(man.bulk)  ?sc(man.bulk)  :Math.max(0, orders-sample);
   return {orders:orders, sample:sample, bulk:bulk};
 }
 // v2.37：这一行的「单数」（分母）——行里手填的优先，其次月度手工补录，最后用经营分析里按 $500 划出来的数
@@ -15936,24 +15984,29 @@ function fcCalClear(){
 // 月度序列（手工修正优先于自动统计；当月按已过天数折算成整月预估 est）
 function fcSeries(scope){
   fcHeal();
+  const shopsAll = (!scope || scope==='all');
   const auto=fcAutoMap(scope), months=Object.keys(auto);
-  Object.keys(fc.months||{}).forEach(m=>{ if(months.indexOf(m)<0) months.push(m); });
+  // v2.71：手工月份要「有实质数字」才算实际月 —— 只写一句备注不该把预测行变成 0 单的实际行
+  Object.keys(fc.months||{}).forEach(m=>{ if(months.indexOf(m)<0 && fcManHasNum(m)) months.push(m); });
   Object.keys((fc.chat&&fc.chat.months)||{}).forEach(m=>{ if(months.indexOf(m)<0) months.push(m); });
   months.sort();
   const cur=fcCurMonth(), dim=fcDaysInMonth(cur), day=new Date().getDate();
   // v2.35：件数 / 款式数优先按「实测系数」折算
-  const shops = (!scope || scope==='all') ? FC_SHOPS.map(s=>s[0]) : [scope];
+  const shops = shopsAll ? FC_SHOPS.map(s=>s[0]) : [scope];
   const K={}, shopAuto={};
   shops.forEach(sh=>{ K[sh]=fcCalK(sh); shopAuto[sh]=fcAutoMap(sh)||{}; });
   return months.map(m=>{
     const a = auto[m] || {orders:0, sample:0, bulk:0, amount:0, buyers:0};
     const man = (fc.months||{})[m] || {};
     const has = v => (v!==undefined && v!==null && v!=='' && !isNaN(Number(v)));
-    const orders = has(man.orders) ? Number(man.orders) : a.orders;
-    const sample = has(man.sample) ? Number(man.sample) : a.sample;
-    const amount = has(man.amount) ? Number(man.amount) : a.amount;
-    const buyers = has(man.buyers) ? Number(man.buyers) : a.buyers;
-    const bulk   = has(man.bulk)   ? Number(man.bulk)   : Math.max(0, orders-sample);
+    // v2.71：单店视图下，手工值（两店合计）先按该店占比拆回本店，避免 all = 两店相加时双计
+    const _sh = shopsAll ? 1 : fcShopShare(scope, m);
+    const _sc = v => Math.round(Number(v)*_sh);
+    const orders = has(man.orders) ? _sc(man.orders) : a.orders;
+    const sample = has(man.sample) ? _sc(man.sample) : a.sample;
+    const amount = has(man.amount) ? _sc(man.amount) : a.amount;
+    const buyers = has(man.buyers) ? _sc(man.buyers) : a.buyers;
+    const bulk   = has(man.bulk)   ? _sc(man.bulk)   : Math.max(0, orders-sample);
     // 样品件数 / 大货款式数：v2.35 起按「这个月自己的单数 × 系数」折算 —— 单数就用上面这几个数，
     // 保证表里显示的「样品单数」和折算用的单数是同一个数（v2.37 修正：以前这里会再取一次单数，可能对不上）
     // v2.60：按项目手工修正优先 —— 合计列就是「两店修正后相加」，不是改完还算原来的自动值
@@ -16694,9 +16747,13 @@ function renderFc(){
       h+='</tr>';
     } else {
       const p=r.p;
-      h+='<tr class="fc-row-pred'+(hid?' fc-row-old':'')+'">';
-      h+='<td>'+escHtml(fcMonthLabel(p.month))+'</td>';
-      h+='<td><span class="fc-badge pre">预测</span></td>';
+      // v2.71：过完的月份即使一条源数据都没有，也不能写成「预测 + 定目标」——
+      // 用户看到的是「11 月都过完了，怎么只能定目标」。改成「待补录 + 修正」。
+      const ph=fcMonthPhase(p.month);
+      const due=(ph==='past'||ph==='cur');
+      h+='<tr class="'+(due?'fc-row-due':'fc-row-pred')+(hid?' fc-row-old':'')+'">';
+      h+='<td>'+escHtml(fcMonthLabel(p.month))+(due?('<div class="fc-due-sub">'+(ph==='past'?'已过完 · 点「修正」填实际数':'本月 · 可填到今天的数')+'</div>'):'')+'</td>';
+      h+='<td>'+(due?'<span class="fc-badge due">待补录</span>':'<span class="fc-badge pre">预测</span>')+'</td>';
       h+='<td class="r"><b>'+fcNum(p.orders)+'</b>'+fcRangeCell(p.lo.orders,p.hi.orders)+'</td>';
       h+='<td class="r">'+fcNum(p.sample)+'</td>';
       h+='<td class="r">'+fcNumCell(p.pcs)+fcRangeCell(p.lo.pcs,p.hi.pcs)+'</td>';
@@ -16708,7 +16765,7 @@ function renderFc(){
       h+='<td>'+fcDelta(p.orders, r.prevOrders, '')+'</td>';
       h+='<td>'+(goal.orders?('订单 '+fcNum(goal.orders)):'')+((goal.orders&&goal.amount)?'<br>':'')+(goal.amount?('$'+fcNum(goal.amount)):'')+'</td>';
       h+='<td>'+fcReach(p.orders, goal.orders)+'</td>';
-      h+='<td><button class="btn btn-sm" onclick="fcOpenMonth(\''+p.month+'\')">定目标</button></td>';
+      h+='<td><button class="btn btn-sm" onclick="fcOpenMonth(\''+p.month+'\')">'+(due?'修正':'定目标')+'</button></td>';
       h+='</tr>';
     }
   });
@@ -16716,7 +16773,7 @@ function renderFc(){
   if(_oldN>0){
     h+='<div style="text-align:center;margin-top:10px"><button class="btn btn-sm" id="fcOldBtn" data-more="展开更早的 '+_oldN+' 个月" onclick="fcToggleOld()">'+(fcShowOld?'收起更早的月份':'展开更早的 '+_oldN+' 个月')+'</button></div>';
   }
-  h+='<div class="fc-note">「修正」只影响本模块的预测输入，<b>不会改动经营分析里的原始订单 / 收款数据</b>；留空的字段仍然用自动统计值。<b>「样品件」「大货款」两列可以在「修正」弹窗里按朗格斯 / 凡适分开手填</b>：填过的月份这一列会多显示一行「修正前 xxx」，表格里的数（含合计）<b>已经是修正后的数</b>，预测也会跟着修正后的历史走。</div>';
+  h+='<div class="fc-note"><b>「待补录」= 这个月已经过完（或就是这个月）、但工作台里还没有它的单</b> —— 表格里那几列是系统按历史推的数，点「<b>修正</b>」把实际数填进去，这一行立刻变成实际月，后面的预测也跟着重算。<br>「修正」只影响本模块的预测输入，<b>不会改动经营分析里的原始订单 / 收款数据</b>；留空的字段仍然用自动统计值。<b>「样品件」「大货款」两列可以在「修正」弹窗里按朗格斯 / 凡适分开手填</b>：填过的月份这一列会多显示一行「修正前 xxx」，表格里的数（含合计）<b>已经是修正后的数</b>，预测也会跟着修正后的历史走。</div>';
   h+='</div>';
   // ---------- v2.61：预测校准（用你的修正反推系数） ----------
   h+=fcLearnHtml();
@@ -17075,9 +17132,19 @@ function fcOpenPick(){
     });
     h+='</div>';
   }
-  if(pred.length){
+  // v2.71：过完（或就是本月）但还没有源数据的月份，以前被塞进「还没到的月份（定目标）」那一组 ——
+  // 明明已经过完了，却被告知「还没到」，用户当然觉得改不了。单独列一组，写明是填实际数。
+  const cur=fcCurMonth();
+  const predDue=pred.filter(p=>p.month<=cur);
+  const predFut=pred.filter(p=>p.month>cur);
+  if(predDue.length){
+    h+='<div class="fc-pick-t">已经过完 / 本月、还没有数据的月份（点它填实际数）</div><div class="fc-pick-g">';
+    predDue.slice(0,12).forEach(p=>{ h+=btn(p.month, fcMonthLabel(p.month), '系统推 '+fcNum(p.orders)+' 单 · 待补录'); });
+    h+='</div>';
+  }
+  if(predFut.length){
     h+='<div class="fc-pick-t">还没到的月份（定目标）</div><div class="fc-pick-g">';
-    pred.slice(0,6).forEach(p=>{ h+=btn(p.month, fcMonthLabel(p.month), '预计 '+fcNum(p.orders)+' 单'); });
+    predFut.slice(0,6).forEach(p=>{ h+=btn(p.month, fcMonthLabel(p.month), '预计 '+fcNum(p.orders)+' 单'); });
     h+='</div>';
   }
   if(!h) h='<div class="fc-note" style="margin:0">还没有任何月份 —— 用下面的输入框选一个月就行。</div>';
@@ -17109,16 +17176,27 @@ function fcOpenMonth(m){
   const s=fcSeries(fc.cfg.scope).filter(x=>x.month===m)[0];
   const man=(fc.months||{})[m]||{};
   const goal=(fc.goals||{})[m]||{};
-  const isFuture = !s;
+  const ph=fcMonthPhase(m);
+  const isFuture = (ph==='future');
+  const gone = (ph==='past');
   document.getElementById('modalFcMonthTitle').textContent = (isFuture?'设定目标 / 补录 · ':'手工修正 · ')+fcMonthLabel(m);
   document.getElementById('fcMonthKey').value=m;
   const chatTip = '<br><span style="color:var(--text-muted)">上面那块只改「样品件数 / 大货款数」（按朗格斯 / 凡适分开填）；改过的月份，月度明细里会同时显示修正后的数和「修正前」的数。</span>';
   // v2.70：这个月工作台里一条源数据都没有时，只填订单数会让其余各列显示 0 —— 先提醒一句，别让人以为改坏了
+  // v2.71：过完的月份也走这条提醒（以前只在「未来月」才提醒，导致 11 月填完满是 0 却没人提示）
   const noSrc = !((fcAutoMap('all')||{})[m]);
-  const noSrcTip = (noSrc && isFuture) ? '<br><b style="color:#b45309">这个月工作台里没有任何源数据</b>（经营分析里还没有这个月的单）：<b>建议把样品数 / 大货数 / 客户数 / 金额一起填上</b>，否则这几列会显示 0、件数显示「—」。' : '';
+  const noSrcTip = noSrc ? '<br><b style="color:#b45309">工作台里还没有这个月的单</b>（经营分析里没导进来）：<b>建议把样品数 / 大货数 / 客户数 / 金额一起填上</b>，否则这几列会是 0、件数显示「—」。' : '';
+  const autoTip = s ? ('留空表示继续用自动统计值（订单 '+fcNum(s.orders)+' / 样品单 '+fcNum(s.sample)+' / 金额 '+fcNum(s.amount)+' / 客户 '+fcNum(s.buyers)+'）。') : '';
   document.getElementById('fcMonthHint').innerHTML = (isFuture
-    ? '这个月还没有实际数据 —— 填「目标」即可（预测值会自动和它比达成率）；如果已经知道实际数，也可以直接填在上面。'
-    : '留空表示继续用自动统计值（订单 '+fcNum(s?s.orders:0)+' / 样品单 '+fcNum(s?s.sample:0)+' / 金额 '+fcNum(s?s.amount:0)+' / 客户 '+fcNum(s?s.buyers:0)+'）。') + noSrcTip + chatTip;
+    ? '这个月还没到 —— 填「目标」即可（预测值会自动和它比达成率）；已经谈定的数也可以先填在上面。'
+    : (gone
+        ? '<b>这个月已经过完，下面填的是「实际数」（不是目标）。</b>' + autoTip
+        : '<b>这个月还没过完</b> —— 填「到今天的实际数」即可。' + autoTip)) + noSrcTip + chatTip;
+  // v2.71：过完的月份把「目标」那块讲清楚，免得有人以为必须填目标才能改实际数
+  const gl=document.getElementById('fcGoalLab');
+  if(gl) gl.innerHTML = isFuture
+    ? '这个月的目标（选填，填了就能在表格里看达成率）'
+    : '这个月的目标（<b>选填</b>；这个月已经过完，填上面的实际数就够了，这里通常不用填）';
   // v2.60：先算出两店各自的「自动值」放灰字里，再填修正值 —— 这样一眼能看出改了哪格、改前是多少
   const _aL=fcAutoMap('langges')||{}, _aF=fcAutoMap('fansi')||{};
   const _cL=fcCalOrders('langges', m, _aL, fc.months||{});
@@ -17136,7 +17214,9 @@ function fcOpenMonth(m){
   const elO=document.getElementById('fcMorders'), elS=document.getElementById('fcMsample'),
         elB=document.getElementById('fcMbulk'),   elA=document.getElementById('fcMamount'),
         elY=document.getElementById('fcMbuyers');
-  const fill=(el,k)=>{ if(!el) return; el.value=(man[k]!==undefined&&man[k]!==null&&man[k]!=='')?man[k]:''; el.placeholder=isFuture?'预测值自动算，可不填':(s?fcNum(s[k]):''); };
+  // v2.71：过完的月份 placeholder 写「填实际数」，别再写着「预测值自动算」——
+  // 那句话会让人以为这格填的是预测、不是实际数
+  const fill=(el,k)=>{ if(!el) return; el.value=(man[k]!==undefined&&man[k]!==null&&man[k]!=='')?man[k]:''; el.placeholder=isFuture?'预测值自动算，可不填':(s?fcNum(s[k]):'填实际数'); };
   fill(elO,'orders'); fill(elS,'sample'); fill(elB,'bulk'); fill(elA,'amount'); fill(elY,'buyers');
   document.getElementById('fcMnote').value = man.note||'';
   document.getElementById('fcGorders').value = goal.orders!==undefined ? goal.orders : '';
