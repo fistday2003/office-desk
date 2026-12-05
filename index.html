@@ -1064,6 +1064,13 @@ body.dark .biz-switch{background:#3b2a16;border-color:#7c4a1e;color:#fbbf24}
 .fc-badge.pre{background:#fef3c7;color:#b45309}
 .fc-badge.man{background:#dbeafe;color:#1d4ed8}
 .fc-note{font-size:11.5px;color:var(--text-muted);line-height:1.85;margin-top:8px}
+/* v2.70：选月份弹窗（替掉浏览器 prompt —— 被拦一次就永久弹不出来，等于整条路走不通） */
+.fc-pick-t{font-size:12px;color:var(--text-secondary);margin:10px 0 5px}
+.fc-pick-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:6px}
+.fc-pick-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:6px 9px;cursor:pointer;font-family:inherit;min-height:0}
+.fc-pick-b:hover{border-color:var(--primary);background:var(--primary-light)}
+.fc-pick-b b{font-size:12.5px;font-weight:600;color:var(--text)}
+.fc-pick-b span{font-size:11px;color:var(--text-muted)}
 .fc-warn{border:1px solid #fcd34d;background:#fffbeb;border-radius:8px;padding:10px 13px;font-size:12.5px;color:#92400e;line-height:1.8;margin-bottom:12px}
 /* v2.50：实测数据状态条 / 折叠区 / 久远月份 */
 .fc-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);background:var(--card-bg);border-radius:9px;padding:9px 13px;font-size:12.5px;line-height:1.75;margin-bottom:10px}
@@ -1778,7 +1785,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.69 · 2026-11-20</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.70 · 2026-12-05</div>
     </div>
   </aside>
 
@@ -2733,6 +2740,23 @@ tr:hover .fr-fwd-acts{opacity:1}
   </div>
 </div>
 
+<!-- ====== 订单预测：选月份（v2.70，替代浏览器 prompt） ====== -->
+<div class="modal-overlay" id="modalFcPick" style="display:none">
+  <div class="modal" style="width:min(520px,95vw)">
+    <h3>改哪个月的数据？</h3>
+    <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.75;margin:0 0 6px">
+      已经过去的月份＝改<b>实际数</b>；还没到的月份＝<b>定目标</b> / 先把已知的数填进去。
+      <b>不限于明细表里列出来的月份</b>，最早和最晚的月份都能在这里选。
+    </p>
+    <div id="fcPickQuick"></div>
+    <div class="form-group" style="margin-top:10px"><label>或者直接选一个月份</label><input type="month" id="fcPickMonthInput"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modalFcPick')">取消</button>
+      <button class="btn btn-primary" onclick="fcPickGo()">打开</button>
+    </div>
+  </div>
+</div>
+
 <!-- ====== 面料库：新增 / 编辑面料（v2.42） ====== -->
 <div class="modal-overlay" id="modalFab" style="display:none">
   <div class="modal" style="width:min(640px,95vw)">
@@ -2938,7 +2962,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.69';
+const APP_VERSION = 'v2.70';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -16618,7 +16642,7 @@ function renderFc(){
   }
   // 明细表
   h+='<div class="biz-panel"><h4>月度明细 <span class="tag">实际 '+nAct+' 个月 · 预测 '+pred.length+' 个月</span>'
-    +'<span style="margin-left:auto"><button class="btn btn-sm" onclick="fcOpenMonth(\'\')">＋ 手工补录 / 定目标</button></span></h4>';
+    +'<span style="margin-left:auto"><button class="btn btn-sm" onclick="fcOpenPick()">＋ 补录 / 修正某个月</button></span></h4>';
   h+='<div class="biz-tbl-wrap"><table class="biz-tbl fc-tbl"><thead><tr>'
     +'<th>月份</th><th>类型</th><th class="r">订单数</th><th class="r">样品单</th><th class="r">样品件</th><th class="r">大货单</th><th class="r">大货款</th><th class="r">金额(USD)</th><th class="r">约合¥</th><th class="r">客户数</th><th>环比订单</th><th>目标</th><th>达成</th><th>操作</th>'
     +'</tr></thead><tbody>';
@@ -16634,15 +16658,18 @@ function renderFc(){
     prevOrders=p.orders; prevAmount=p.amount;
   });
   if(!rowsAll.length){
-    h+='<tr><td colspan="14" style="text-align:center;color:var(--text-secondary);padding:24px">还没有数据 —— 去「经营分析」导入订单 / 收款表，或用上面的按钮手工补录</td></tr>';
+    h+='<tr><td colspan="14" style="text-align:center;color:var(--text-secondary);padding:24px">还没有数据 —— 去「经营分析」导入订单 / 收款表，或用上面的「＋ 补录 / 修正某个月」手工填</td></tr>';
   }
   // v2.50：新月份排在上面（倒序），久远的先折起来，页面才清爽
   rowsAll.reverse();
-  const _oldN = Math.max(0, rowsAll.length - FC_MONTH_SHOW);
+  // v2.70：往后推的预测月不占「最近 6 个月」的名额 —— 不然把预测窗口调大以后，
+  //        最近的实际月（比如刚过完的 11 月）会被挤进折叠区，看起来像「没法修正」
+  const _keep = FC_MONTH_SHOW + pred.length;
+  const _oldN = Math.max(0, rowsAll.length - _keep);
   let _ri = -1;
   rowsAll.forEach(r=>{
     _ri++;
-    const hid = _ri >= FC_MONTH_SHOW;
+    const hid = _ri >= _keep;
     const goal = (fc.goals||{})[r.s?r.s.month:(r.p?r.p.month:'')] || {};
     if(r.s){
       const s=r.s;
@@ -17026,18 +17053,58 @@ function fcReach(v, goal){
   return '<span class="'+cls+'">'+pct.toFixed(0)+'%</span>';
 }
 let fcMonthKey='';
+// v2.70：选月份不再是浏览器 alert 式的 prompt（注意：`fcPickMonth(m)` 是「预测月份下拉」点名某个月，别撞名） —— 那个东西一旦被浏览器「阻止此页面创建更多对话框」
+//        就永远返回 null，点按钮一点反应都没有（用户会以为坏了）。改成页面内弹窗，任何月份都能选。
+function fcOpenPick(){
+  fcHeal();
+  const box=document.getElementById('modalFcPick');
+  if(!box){ fcOpenMonth(fcCurMonth()); return; }
+  const series=fcSeries(fc.cfg.scope);
+  const pred=fcForecastScope(fc.cfg.scope, fc.cfg.horizon, fc.cfg.method);
+  const man=fc.months||{};
+  const btn=(m,label,sub)=>'<button type="button" class="fc-pick-b" data-m="'+escAttr(m)+'" onclick="fcPickSel(this.dataset.m)">'
+    +'<b>'+escHtml(label)+'</b><span>'+escHtml(sub)+'</span></button>';
+  let h='';
+  const acts=series.slice(-12).reverse();
+  if(acts.length){
+    h+='<div class="fc-pick-t">最近的实际月份（改数就点它）</div><div class="fc-pick-g">';
+    acts.forEach(s=>{
+      const o=man[s.month]||{};
+      const edited=!!(o.orders!==undefined||o.sample!==undefined||o.bulk!==undefined||o.amount!==undefined||o.buyers!==undefined||o.pk);
+      h+=btn(s.month, fcMonthLabel(s.month), '订单 '+fcNum(s.orders)+(edited?' · 已手改':''));
+    });
+    h+='</div>';
+  }
+  if(pred.length){
+    h+='<div class="fc-pick-t">还没到的月份（定目标）</div><div class="fc-pick-g">';
+    pred.slice(0,6).forEach(p=>{ h+=btn(p.month, fcMonthLabel(p.month), '预计 '+fcNum(p.orders)+' 单'); });
+    h+='</div>';
+  }
+  if(!h) h='<div class="fc-note" style="margin:0">还没有任何月份 —— 用下面的输入框选一个月就行。</div>';
+  const quick=document.getElementById('fcPickQuick');
+  if(quick) quick.innerHTML=h;
+  const inp=document.getElementById('fcPickMonthInput');
+  if(inp){
+    const lastM=series.length?series[series.length-1].month:fcCurMonth();
+    inp.value=fcMonthAdd(lastM,1);
+  }
+  box.style.display='flex';
+}
+function fcPickSel(m){
+  m=String(m||'').slice(0,7);
+  if(!/^\d{4}-\d{2}$/.test(m)){ showToast('月份格式不对'); return; }
+  closeModal('modalFcPick');
+  fcOpenMonth(m);
+}
+function fcPickGo(){
+  const el=document.getElementById('fcPickMonthInput');
+  fcPickSel(el?el.value:'');
+}
 function fcOpenMonth(m){
   fcHeal();
   const box=document.getElementById('modalFcMonth');
   if(!box) return;
-  if(!m){
-    const last=fcSeries(fc.cfg.scope);
-    const base = last.length ? fcMonthAdd(last[last.length-1].month, 1) : fcCurMonth();
-    m = prompt('要补录 / 设定哪个月？（格式 2026-11）', base);
-    if(!m) return;
-    m=String(m).trim().slice(0,7);
-    if(!/^\d{4}-\d{2}$/.test(m)){ showToast('格式不对，请写成 2026-11 这样'); return; }
-  }
+  if(!m){ fcOpenPick(); return; }
   fcMonthKey=m;
   const s=fcSeries(fc.cfg.scope).filter(x=>x.month===m)[0];
   const man=(fc.months||{})[m]||{};
@@ -17046,9 +17113,12 @@ function fcOpenMonth(m){
   document.getElementById('modalFcMonthTitle').textContent = (isFuture?'设定目标 / 补录 · ':'手工修正 · ')+fcMonthLabel(m);
   document.getElementById('fcMonthKey').value=m;
   const chatTip = '<br><span style="color:var(--text-muted)">上面那块只改「样品件数 / 大货款数」（按朗格斯 / 凡适分开填）；改过的月份，月度明细里会同时显示修正后的数和「修正前」的数。</span>';
+  // v2.70：这个月工作台里一条源数据都没有时，只填订单数会让其余各列显示 0 —— 先提醒一句，别让人以为改坏了
+  const noSrc = !((fcAutoMap('all')||{})[m]);
+  const noSrcTip = (noSrc && isFuture) ? '<br><b style="color:#b45309">这个月工作台里没有任何源数据</b>（经营分析里还没有这个月的单）：<b>建议把样品数 / 大货数 / 客户数 / 金额一起填上</b>，否则这几列会显示 0、件数显示「—」。' : '';
   document.getElementById('fcMonthHint').innerHTML = (isFuture
     ? '这个月还没有实际数据 —— 填「目标」即可（预测值会自动和它比达成率）；如果已经知道实际数，也可以直接填在上面。'
-    : '留空表示继续用自动统计值（订单 '+fcNum(s?s.orders:0)+' / 样品单 '+fcNum(s?s.sample:0)+' / 金额 '+fcNum(s?s.amount:0)+' / 客户 '+fcNum(s?s.buyers:0)+'）。') + chatTip;
+    : '留空表示继续用自动统计值（订单 '+fcNum(s?s.orders:0)+' / 样品单 '+fcNum(s?s.sample:0)+' / 金额 '+fcNum(s?s.amount:0)+' / 客户 '+fcNum(s?s.buyers:0)+'）。') + noSrcTip + chatTip;
   // v2.60：先算出两店各自的「自动值」放灰字里，再填修正值 —— 这样一眼能看出改了哪格、改前是多少
   const _aL=fcAutoMap('langges')||{}, _aF=fcAutoMap('fansi')||{};
   const _cL=fcCalOrders('langges', m, _aL, fc.months||{});
