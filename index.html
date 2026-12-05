@@ -1790,7 +1790,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.71 · 2026-12-05</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.72 · 2026-12-05</div>
     </div>
   </aside>
 
@@ -2693,8 +2693,8 @@ tr:hover .fr-fwd-acts{opacity:1}
     <div id="fcMonthHint" style="font-size:12.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px"></div>
     <!-- v2.60：按项目（朗格斯 / 凡适）修正「样品件数 / 大货款数」——只改这两项，合计随修正实时重算 -->
     <div style="border:1px solid var(--border);border-radius:8px;padding:7px 10px 5px;margin-bottom:10px">
-      <div style="font-size:12.5px;font-weight:600;margin-bottom:1px">按项目修正 · 样品件数 / 大货款数</div>
-      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.55;margin-bottom:5px">只改这两个数，按朗格斯 / 凡适分开填。<b>留空 = 用自动折算值</b>（下面灰字就是自动值，也就是修正前的数）。</div>
+      <div style="font-size:12.5px;font-weight:600;margin-bottom:1px">① 按项目填 · 这个月实际寄了多少 / 下了多少</div>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:5px">按朗格斯 / 凡适分开填。<b>一款只寄一件样衣的，样品件数直接填款数</b>（例：客户样 76 款 → 填 76；大货 21 款 → 大货款数填 21）。<br>留空 = 用自动折算值（下面灰字就是自动值，也就是修正前的数）。</div>
       <table style="width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed">
         <thead><tr>
           <th style="text-align:left;padding:0 6px 3px;font-weight:500;color:var(--text-secondary);width:64px">项目</th>
@@ -2720,10 +2720,12 @@ tr:hover .fr-fwd-acts{opacity:1}
         </tbody>
       </table>
     </div>
+    <div style="font-size:12.5px;font-weight:600;margin:2px 0 1px">② 整月的笔数与金额（两店合计，选填）</div>
+    <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:6px">下面三格填的是<b>笔数</b>（几笔单），<b>不是款数</b> —— 不知道就留空，不会影响上面①填的件数 / 款数。</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <div class="form-group" style="flex:1 1 100px"><label>订单数</label><input type="number" id="fcMorders" min="0" step="1"></div>
-      <div class="form-group" style="flex:1 1 100px"><label>样品数</label><input type="number" id="fcMsample" min="0" step="1"></div>
-      <div class="form-group" style="flex:1 1 100px"><label>大货数</label><input type="number" id="fcMbulk" min="0" step="1"></div>
+      <div class="form-group" style="flex:1 1 100px"><label>订单数（笔）</label><input type="number" id="fcMorders" min="0" step="1"></div>
+      <div class="form-group" style="flex:1 1 100px"><label>样品单数（笔）</label><input type="number" id="fcMsample" min="0" step="1"></div>
+      <div class="form-group" style="flex:1 1 100px"><label>大货单数（笔）</label><input type="number" id="fcMbulk" min="0" step="1"></div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <div class="form-group" style="flex:1 1 140px"><label>金额（USD）</label><input type="number" id="fcMamount" min="0" step="1"></div>
@@ -2967,7 +2969,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.71';
+const APP_VERSION = 'v2.72';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -15450,9 +15452,17 @@ function fcMonthLabel(m){ const p=String(m||'').split('-'); return (p.length>=2 
 // 否则光写个备注就把预测行变成「0 单的实际月」，数据看着像被清空了。
 function fcManHasNum(m){
   const o=(fc.months||{})[m]||{};
-  return ['orders','sample','bulk','amount','buyers'].some(k=>{
+  if(['orders','sample','bulk','amount','buyers'].some(k=>{
     const v=o[k];
     return v!==undefined && v!==null && v!=='' && !isNaN(Number(v));
+  })) return true;
+  // v2.72：只在①里填了「样品件数 / 大货款数」也算有实质数据 ——
+  // 否则这一行连明细表都不会出现，用户会以为「填了没保存上」。
+  const pk=fcPkOf(m);
+  return FC_SHOPS.some(x=>{
+    const b=pk[x[0]]||{};
+    const h=v=>v!==undefined && v!==null && v!=='' && !isNaN(Number(v));
+    return h(b.pcs) || h(b.styles);
   });
 }
 // v2.71：fc.months[m] 存的是「两店合计」（月度明细那一行就是全公司口径）。
@@ -15996,6 +16006,7 @@ function fcSeries(scope){
   const K={}, shopAuto={};
   shops.forEach(sh=>{ K[sh]=fcCalK(sh); shopAuto[sh]=fcAutoMap(sh)||{}; });
   return months.map(m=>{
+    const hasAuto = !!auto[m];   // v2.72：这个月工作台里到底有没有源数据（没有就是全靠手填）
     const a = auto[m] || {orders:0, sample:0, bulk:0, amount:0, buyers:0};
     const man = (fc.months||{})[m] || {};
     const has = v => (v!==undefined && v!==null && v!=='' && !isNaN(Number(v)));
@@ -16040,6 +16051,11 @@ function fcSeries(scope){
     const scale = partial ? (dim/Math.max(1,day)) : 1;
     const est = {orders:orders*scale, sample:sample*scale, bulk:bulk*scale, amount:amount*scale, buyers:buyers*scale,
                  pcs:(pcs===null?null:pcs*scale), styles:(styles===null?null:styles*scale)};
+    // v2.72：这个月没有源数据、你也没填这一项 → 这一项算「没有依据」，不拿 0 去喂预测。
+    // 起因：11 月只填了「样品件数 / 大货款数」，orders 默认 0，会让 12 月的订单预测被这个假 0 往下拉。
+    if(!hasAuto){
+      ['orders','sample','bulk','amount','buyers'].forEach(k=>{ if(!has(man[k])) est[k]=null; });
+    }
     const manN = Object.keys(man).filter(k=>k!=='note' && k!=='pk' && has(man[k])).length;
     return {month:m, orders:orders, sample:sample, bulk:bulk, amount:amount, buyers:buyers,
             act:(!!a.act && manN===0 && !pkMan),
@@ -16248,7 +16264,9 @@ function fcDelta(cur, prev, unit){
 function fcChartSvg(series, pred, metric){
   const pts=[];
   (series||[]).forEach(s=>{
-    const e=(s.est && typeof s.est[metric]==='number') ? s.est[metric] : (Number(s[metric])||0);
+    const e=(s.est && typeof s.est[metric]==='number') ? s.est[metric] : null;
+    // v2.72：这一项「没有依据」就不画点 —— 直接画成 0 会在图上砸出一个坑，看着像那个月归零了
+    if(e===null) return;
     pts.push({m:s.month, v:Number(e)||0, kind:'act'});
   });
   (pred||[]).forEach(p=>{
@@ -16628,7 +16646,15 @@ function renderFc(){
   // v2.36 修正：「合计」列固定按「两店相加」算，不受上面「范围」下拉影响
   // （之前范围选朗格斯时，合计列会跟着变成朗格斯单店，看着像三栏对不上）
   const predAll = sAll.length ? fcForecastScope('all', cfg.horizon, cfg.method) : [];
-  const baseAll=k=> lastAll ? ((lastAll.est&&typeof lastAll.est[k]==='number')?lastAll.est[k]:(Number(lastAll[k])||0)) : undefined;
+  // v2.72：环比基准取「最近一个真的有这个数的月」。以前直接拿最后一个月，
+  // 结果 11 月只填了件数 / 款数、订单数是空的，基准就成了 0，KPI 一律显示 -100%。
+  const baseAll=k=>{
+    for(let _i=sAll.length-1;_i>=0;_i--){
+      const e=sAll[_i].est;
+      if(e && typeof e[k]==='number') return e[k];
+    }
+    return undefined;
+  };
   const fmtV=(k,v,u)=> (k==='amount') ? fcUsd(v) : (fcNum(v)+'<span class="u">'+u+'</span>');
   const tblPred = predAll.length ? predAll : pred;
   if(tblPred.length){
@@ -16726,23 +16752,34 @@ function renderFc(){
     const goal = (fc.goals||{})[r.s?r.s.month:(r.p?r.p.month:'')] || {};
     if(r.s){
       const s=r.s;
-      const badge = s.partial ? '<span class="fc-badge man">进行中</span>' : '<span class="fc-badge act">实际</span>';
+      // v2.72：这一项「没有依据」（工作台里没导这个月的单、你也没填）→ 显示「—」。
+      // 显示 0 会连累环比变成「-100%」，看着像这个月一单没做，比空着更容易看错。
+      const noOrd = !(s.est && typeof s.est.orders==='number');
+      const noSm  = !(s.est && typeof s.est.sample==='number');
+      const noBl  = !(s.est && typeof s.est.bulk==='number');
+      const noAm  = !(s.est && typeof s.est.amount==='number');
+      const noBy  = !(s.est && typeof s.est.buyers==='number');
+      const _ph0 = fcMonthPhase(s.month);
+      const due0 = noOrd && (_ph0==='past' || _ph0==='cur');
+      const badge = s.partial ? '<span class="fc-badge man">进行中</span>'
+                  : (due0 ? '<span class="fc-badge due">待补录</span>' : '<span class="fc-badge act">实际</span>');
       const manTag = s.man ? ' <span class="fc-badge man">手工</span>' : (s.act ? ' <span class="fc-badge" style="background:#dcfce7;color:#15803d">实测</span>' : '');
-      const partialTip = s.partial ? ('<div style="font-size:10.5px;color:var(--text-muted)">折算整月 ≈ '+fcNum(s.est.orders)+' 单</div>') : '';
-      h+='<tr class="'+(s.man?'fc-row-man ':'')+(hid?'fc-row-old':'')+'">';
-      h+='<td>'+escHtml(fcMonthLabel(s.month))+partialTip+'</td>';
+      const partialTip = (s.partial && s.est && typeof s.est.orders==='number') ? ('<div style="font-size:10.5px;color:var(--text-muted)">折算整月 ≈ '+fcNum(s.est.orders)+' 单</div>') : '';
+      const dueTip = due0 ? ('<div style="font-size:10.5px;color:#9a3412">单数没填</div>') : '';
+      h+='<tr class="'+(s.man?'fc-row-man ':'')+(due0?'fc-row-due ':'')+(hid?'fc-row-old':'')+'">';
+      h+='<td>'+escHtml(fcMonthLabel(s.month))+partialTip+dueTip+'</td>';
       h+='<td>'+badge+manTag+'</td>';
-      h+='<td class="r">'+fcNum(s.orders)+'</td>';
-      h+='<td class="r">'+fcNum(s.sample)+'</td>';
+      h+='<td class="r">'+(noOrd?'<span class="fc-na">—</span>':fcNum(s.orders))+'</td>';
+      h+='<td class="r">'+(noSm ?'<span class="fc-na">—</span>':fcNum(s.sample))+'</td>';
       h+='<td class="r">'+fcNumCell(s.pcs)+fcOrigCell(s.pcsAuto, s.pcs)+'</td>';
-      h+='<td class="r">'+fcNum(s.bulk)+'</td>';
+      h+='<td class="r">'+(noBl ?'<span class="fc-na">—</span>':fcNum(s.bulk))+'</td>';
       h+='<td class="r">'+fcNumCell(s.styles)+fcOrigCell(s.stylesAuto, s.styles)+'</td>';
-      h+='<td class="r">'+fcNum(s.amount)+'</td>';
-      h+='<td class="r">'+fcNum(Math.round(s.amount*(cfg.fx||FC_FX)))+'</td>';
-      h+='<td class="r">'+fcNum(s.buyers)+'</td>';
-      h+='<td>'+fcDelta(s.orders, r.prevOrders, '')+'</td>';
+      h+='<td class="r">'+(noAm ?'<span class="fc-na">—</span>':fcNum(s.amount))+'</td>';
+      h+='<td class="r">'+(noAm ?'<span class="fc-na">—</span>':fcNum(Math.round(s.amount*(cfg.fx||FC_FX))))+'</td>';
+      h+='<td class="r">'+(noBy ?'<span class="fc-na">—</span>':fcNum(s.buyers))+'</td>';
+      h+='<td>'+(noOrd?'<span class="fc-na">—</span>':fcDelta(s.orders, r.prevOrders, ''))+'</td>';
       h+='<td>'+(goal.orders?('订单 '+fcNum(goal.orders)):'')+((goal.orders&&goal.amount)?'<br>':'')+(goal.amount?('$'+fcNum(goal.amount)):'')+'</td>';
-      h+='<td>'+fcReach(s.orders, goal.orders)+'</td>';
+      h+='<td>'+(noOrd?'<span class="fc-na">—</span>':fcReach(s.orders, goal.orders))+'</td>';
       h+='<td><button class="btn btn-sm" onclick="fcOpenMonth(\''+s.month+'\')">修正</button></td>';
       h+='</tr>';
     } else {
@@ -17128,7 +17165,9 @@ function fcOpenPick(){
     acts.forEach(s=>{
       const o=man[s.month]||{};
       const edited=!!(o.orders!==undefined||o.sample!==undefined||o.bulk!==undefined||o.amount!==undefined||o.buyers!==undefined||o.pk);
-      h+=btn(s.month, fcMonthLabel(s.month), '订单 '+fcNum(s.orders)+(edited?' · 已手改':''));
+      // v2.72：订单数没依据时写「订单没填」，别写「订单 0」——那不是 0 单，是没这个数
+      const _noO=!(s.est && typeof s.est.orders==='number');
+      h+=btn(s.month, fcMonthLabel(s.month), (_noO?'订单没填':('订单 '+fcNum(s.orders)))+(edited?' · 已手改':''));
     });
     h+='</div>';
   }
@@ -17181,12 +17220,13 @@ function fcOpenMonth(m){
   const gone = (ph==='past');
   document.getElementById('modalFcMonthTitle').textContent = (isFuture?'设定目标 / 补录 · ':'手工修正 · ')+fcMonthLabel(m);
   document.getElementById('fcMonthKey').value=m;
-  const chatTip = '<br><span style="color:var(--text-muted)">上面那块只改「样品件数 / 大货款数」（按朗格斯 / 凡适分开填）；改过的月份，月度明细里会同时显示修正后的数和「修正前」的数。</span>';
+  const chatTip = '<br><span style="color:var(--text-muted)">① 只改「样品件数 / 大货款数」（按朗格斯 / 凡适分开填）；改过的月份，月度明细里会同时显示修正后的数和「修正前」的数。</span>';
   // v2.70：这个月工作台里一条源数据都没有时，只填订单数会让其余各列显示 0 —— 先提醒一句，别让人以为改坏了
   // v2.71：过完的月份也走这条提醒（以前只在「未来月」才提醒，导致 11 月填完满是 0 却没人提示）
   const noSrc = !((fcAutoMap('all')||{})[m]);
-  const noSrcTip = noSrc ? '<br><b style="color:#b45309">工作台里还没有这个月的单</b>（经营分析里没导进来）：<b>建议把样品数 / 大货数 / 客户数 / 金额一起填上</b>，否则这几列会是 0、件数显示「—」。' : '';
-  const autoTip = s ? ('留空表示继续用自动统计值（订单 '+fcNum(s.orders)+' / 样品单 '+fcNum(s.sample)+' / 金额 '+fcNum(s.amount)+' / 客户 '+fcNum(s.buyers)+'）。') : '';
+  const noSrcTip = noSrc ? '<br><b style="color:#b45309">工作台里还没有这个月的单</b>（经营分析里没导进来）：<b>① 填好件数 / 款数就够了</b>；② 空着的话，订单数 / 金额 / 客户数在表里显示「—」（不是 0 单）。' : '';
+  // v2.72：这个月连订单数都没有依据时，不再念一串「订单 0 / 样品单 0」，那会让人以为自动值就是 0
+  const autoTip = (s && s.est && typeof s.est.orders==='number') ? ('留空表示继续用自动统计值（订单 '+fcNum(s.orders)+' / 样品单 '+fcNum(s.sample)+' / 金额 '+fcNum(s.amount)+' / 客户 '+fcNum(s.buyers)+'）。') : '';
   document.getElementById('fcMonthHint').innerHTML = (isFuture
     ? '这个月还没到 —— 填「目标」即可（预测值会自动和它比达成率）；已经谈定的数也可以先填在上面。'
     : (gone
@@ -17216,7 +17256,13 @@ function fcOpenMonth(m){
         elY=document.getElementById('fcMbuyers');
   // v2.71：过完的月份 placeholder 写「填实际数」，别再写着「预测值自动算」——
   // 那句话会让人以为这格填的是预测、不是实际数
-  const fill=(el,k)=>{ if(!el) return; el.value=(man[k]!==undefined&&man[k]!==null&&man[k]!=='')?man[k]:''; el.placeholder=isFuture?'预测值自动算，可不填':(s?fcNum(s[k]):'填实际数'); };
+  // v2.72：只有真的算出自动值，才把数字当灰字提示。没依据时灰字写 0，看着像「已经填好 0 了」。
+  const fill=(el,k)=>{
+    if(!el) return;
+    el.value=(man[k]!==undefined&&man[k]!==null&&man[k]!=='')?man[k]:'';
+    const hasAutoV = !!(s && s.est && typeof s.est[k]==='number');
+    el.placeholder = isFuture ? '预测值自动算，可不填' : (hasAutoV ? fcNum(s[k]) : '填实际数');
+  };
   fill(elO,'orders'); fill(elS,'sample'); fill(elB,'bulk'); fill(elA,'amount'); fill(elY,'buyers');
   document.getElementById('fcMnote').value = man.note||'';
   document.getElementById('fcGorders').value = goal.orders!==undefined ? goal.orders : '';
@@ -17266,13 +17312,15 @@ function fcSaveMonth(){
     if(Object.keys(pa).length) o.pka=pa;
   }
   if(Object.keys(o).length || note){ o.note=note; fc.months[m]=o; } else delete fc.months[m];
+  // v2.72：只填了①（件数 / 款数）、② 全空时，明说订单数和金额还是 0 —— 否则用户以为整行都是实际数了
+  const onlyPk = !!(o.pk && Object.keys(o.pk).length) && o.orders===undefined && o.sample===undefined && o.bulk===undefined;
   closeModal('modalFcMonth');
   saveAll();
   // v2.61：存完立刻用新样本试着校准一次（样本不够 / 偏差在容差内就什么也不做）
   let cal=0;
   try{ cal=fcLearnRun(false); }catch(e){ console.warn('[预测校准] '+e.message); }
   renderFc();
-  if(!cal) showToast('✓ 已保存 '+fcMonthLabel(m), 'success');
+  if(!cal) showToast('✓ 已保存 '+fcMonthLabel(m)+(onlyPk?'（只记了件数 / 款数，订单数和金额仍是 0）':''), 'success');
 }
 function fcClearMonth(){
   const m=String(document.getElementById('fcMonthKey').value||'').trim();
