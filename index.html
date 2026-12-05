@@ -1138,6 +1138,10 @@ body.dark .biz-switch{background:#3b2a16;border-color:#7c4a1e;color:#fbbf24}
 /* v2.60：按项目修正件数 / 款数（弹窗里的「自动值」灰字 + 表格里的「修正前」小字） */
 .fc-pk-auto{font-size:10.5px;color:var(--text-muted);line-height:1.4;min-height:14px;margin-top:1px}
 .fc-orig{font-size:10.5px;color:#b45309;line-height:1.35;margin-top:1px;white-space:nowrap}
+/* v2.74：弹窗 ① 每格**先显示预测数、下面才是留空填实际数的输入框**（用户要的就是这个对比位）
+   颜色跟表格里的「预测 xxx」保持一致（#b45309），两处看起来是同一个东西 */
+.fc-pk-pred{font-size:11px;color:#b45309;line-height:1.45;min-height:16px;margin-bottom:1px;font-weight:500}
+.fc-pk-pred.na{color:var(--text-muted);font-weight:400}
 @media (max-width:768px){
   .fc-grid{grid-template-columns:repeat(2,1fr)}
   .fc-tools .fc-sep{display:none}
@@ -1795,7 +1799,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.73 · 2026-12-05</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.74 · 2026-12-05</div>
     </div>
   </aside>
 
@@ -2701,8 +2705,8 @@ tr:hover .fr-fwd-acts{opacity:1}
     <div id="fcMonthHint" style="font-size:12.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px"></div>
     <!-- v2.60：按项目（朗格斯 / 凡适）修正「样品件数 / 大货款数」——只改这两项，合计随修正实时重算 -->
     <div style="border:1px solid var(--border);border-radius:8px;padding:7px 10px 5px;margin-bottom:10px">
-      <div style="font-size:12.5px;font-weight:600;margin-bottom:1px">① 按项目填 · 这个月实际寄了多少 / 下了多少</div>
-      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:5px">按朗格斯 / 凡适分开填。<b>一款只寄一件样衣的，样品件数直接填款数</b>（例：客户样 76 款 → 填 76；大货 21 款 → 大货款数填 21）。<br>留空 = 用自动折算值（下面那行灰字就是自动值）。</div>
+      <div style="font-size:12.5px;font-weight:600;margin-bottom:1px">① 按项目填 · 上面是「预测」，下面填「实际」</div>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:5px">每格<b style="color:#b45309">上面那行「预测 xxx」是系统原来推的数</b>，<b>下面空着的框给你填实际数</b> —— 填完上下一对比，差多少一眼看清。<br>按朗格斯 / 凡适分开填：<b>一款只寄一件样衣的，样品件数直接填款数</b>（例：客户样 76 款 → 填 76；大货 21 款 → 大货款数填 21）。<b>留空 = 还是用预测值</b>。</div>
       <table style="width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed">
         <thead><tr>
           <th style="text-align:left;padding:0 6px 3px;font-weight:500;color:var(--text-secondary);width:64px">项目</th>
@@ -2712,18 +2716,18 @@ tr:hover .fr-fwd-acts{opacity:1}
         <tbody>
           <tr>
             <td style="padding:1px 6px;white-space:nowrap">朗格斯</td>
-            <td style="padding:1px 6px"><input type="number" min="0" step="1" id="fcPk_langges_pcs" oninput="fcPkRecalc()"><div class="fc-pk-auto" id="fcPkAuto_langges_pcs"></div></td>
-            <td style="padding:1px 6px"><input type="number" min="0" step="1" id="fcPk_langges_styles" oninput="fcPkRecalc()"><div class="fc-pk-auto" id="fcPkAuto_langges_styles"></div></td>
+            <td style="padding:1px 6px"><div class="fc-pk-pred na" id="fcPkAuto_langges_pcs">预测 —</div><input type="number" min="0" step="1" id="fcPk_langges_pcs" placeholder="填实际数" oninput="fcPkRecalc()"></td>
+            <td style="padding:1px 6px"><div class="fc-pk-pred na" id="fcPkAuto_langges_styles">预测 —</div><input type="number" min="0" step="1" id="fcPk_langges_styles" placeholder="填实际数" oninput="fcPkRecalc()"></td>
           </tr>
           <tr>
             <td style="padding:1px 6px;white-space:nowrap">凡适</td>
-            <td style="padding:1px 6px"><input type="number" min="0" step="1" id="fcPk_fansi_pcs" oninput="fcPkRecalc()"><div class="fc-pk-auto" id="fcPkAuto_fansi_pcs"></div></td>
-            <td style="padding:1px 6px"><input type="number" min="0" step="1" id="fcPk_fansi_styles" oninput="fcPkRecalc()"><div class="fc-pk-auto" id="fcPkAuto_fansi_styles"></div></td>
+            <td style="padding:1px 6px"><div class="fc-pk-pred na" id="fcPkAuto_fansi_pcs">预测 —</div><input type="number" min="0" step="1" id="fcPk_fansi_pcs" placeholder="填实际数" oninput="fcPkRecalc()"></td>
+            <td style="padding:1px 6px"><div class="fc-pk-pred na" id="fcPkAuto_fansi_styles">预测 —</div><input type="number" min="0" step="1" id="fcPk_fansi_styles" placeholder="填实际数" oninput="fcPkRecalc()"></td>
           </tr>
           <tr>
             <td style="padding:4px 6px 1px;border-top:1px solid var(--border);font-weight:600">合计</td>
-            <td style="padding:4px 6px 1px;border-top:1px solid var(--border);text-align:right"><b id="fcPkSumPcs">—</b><div class="fc-pk-auto" id="fcPkAutoSumPcs"></div></td>
-            <td style="padding:4px 6px 1px;border-top:1px solid var(--border);text-align:right"><b id="fcPkSumStyles">—</b><div class="fc-pk-auto" id="fcPkAutoSumStyles"></div></td>
+            <td style="padding:4px 6px 1px;border-top:1px solid var(--border);text-align:right"><div class="fc-pk-pred na" id="fcPkAutoSumPcs">预测 —</div><b id="fcPkSumPcs">—</b></td>
+            <td style="padding:4px 6px 1px;border-top:1px solid var(--border);text-align:right"><div class="fc-pk-pred na" id="fcPkAutoSumStyles">预测 —</div><b id="fcPkSumStyles">—</b></td>
           </tr>
         </tbody>
       </table>
@@ -2977,7 +2981,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.73';
+const APP_VERSION = 'v2.74';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -15457,6 +15461,13 @@ function fcMonthAdd(m, n){
   mo += Number(n)||0; y += Math.floor((mo-1)/12); mo = ((mo-1)%12+12)%12+1;
   return y+'-'+String(mo).padStart(2,'0');
 }
+// v2.74：两个月份之间差几个月（b 比 a 晚几个月）；预测「第几期」要用它换算
+function fcMonthsBetween(a, b){
+  const p=x=>{ const q=String(x||'').split('-'); const y=parseInt(q[0],10), mo=parseInt(q[1],10);
+    return (isFinite(y)&&isFinite(mo))?(y*12+(mo-1)):null; };
+  const x=p(a), y=p(b);
+  return (x===null||y===null)?0:(y-x);
+}
 // v2.71：一个月该按「实际」还是「预测」对待，**只看它过没过完，不看有没有源数据**。
 // 踩过的坑：12 月了，11 月的单还没导进来（或只想手工填），11 月就落进预测行、只给「定目标」——
 // 用户看着就是「11 月明明过完了，这里却不让我修正」。月份过没过完 ≠ 数据到没到，两件事。
@@ -15686,6 +15697,49 @@ function fcPkHas(m){
 }
 // 弹窗里「自动值」的缓存（打开弹窗时算一次，供实时合计用）
 let fcPkAuto=null;
+// v2.74：打开弹窗时算好的「这个月原来预测多少」（按店）—— ② 的单数没填时用它兜底，
+// 这样①每格上面那行永远有「预测 xxx」可对比，而不是突然变成「预测 —」
+let fcPkPredBase=null;
+// v2.74：① 每格上面那行「预测 xxx」到底取哪个数 —— 两种情况必须分开：
+//  ① 这个月已经进了明细（有源数据 / 已经填过）→ 用它自己的 pcsAuto（就是表格里那一行的小字）
+//  ② 还没进去（待补录，比如 11 月一条单都没有）→ series 里压根没这行，得拿它**前面几个月的历史**预测出来，
+//     也就是用户在明细表里看到的那个预测数。
+// 以前弹窗只认情况 ①：11 月这种一条单都没有的月份 pcsAuto 恒为 null → 四格全写「没有自动值」，
+// 用户看着就是「系统连预测多少都不知道」，自然没法「预测 vs 实际」对比。
+function fcPkPredVal(sh, m){
+  const nil={pcs:null, styles:null};
+  // 先算「两店合计」的预测 —— 跟明细表里那一格的小字完全是同一套算法，
+  // 这样弹窗四格加起来就等于表格里那个数，不会出现「弹窗说 34、表格说 109」。
+  let ser=[];
+  try{ ser=fcSeries('all')||[]; }catch(e){ return nil; }
+  let tot=null;
+  const hit=ser.filter(x=>x.month===m)[0];
+  if(hit){
+    tot={pcs:(typeof hit.pcsAuto==='number')?hit.pcsAuto:null,
+         styles:(typeof hit.stylesAuto==='number')?hit.stylesAuto:null};
+  }else if(ser.length){
+    const gap=fcMonthsBetween(ser[ser.length-1].month, m);
+    if(gap>=1 && gap<=24){
+      try{
+        const arr=fcForecast(ser, gap, (fc.cfg&&fc.cfg.method)||'auto', null);
+        const it=arr[gap-1];
+        if(it) tot={pcs:(typeof it.pcs==='number')?it.pcs:null, styles:(typeof it.styles==='number')?it.styles:null};
+      }catch(e){}
+    }
+  }
+  if(!tot || (tot.pcs===null && tot.styles===null)) return nil;
+  if(sh==='all') return tot;
+  // 按店拆：用最近 3 个有数月份的平均占比（跟 fcShopShare 同一个口径），
+  // 小店用「合计 − 大店」算，保证两店相加不多不少正好等于合计。
+  const s0=fcShopShare(FC_SHOPS[0][0], m)||0, s1=fcShopShare(FC_SHOPS[1][0], m)||0;
+  const sum=s0+s1;
+  const r0=(sum>0)?(s0/sum):0.5;
+  const isFirst=(sh===FC_SHOPS[0][0]);
+  const cut=(v)=>{ if(typeof v!=='number') return null;
+    const a=Math.round(v*r0);
+    return isFirst ? a : Math.max(0, Math.round(v)-a); };
+  return {pcs:cut(tot.pcs), styles:cut(tot.styles)};
+}
 // v2.73：修正弹窗里改过东西但还没保存 → 关弹窗时拦一下
 let fcDirty=false;
 function fcDirtyBind(box){
@@ -15726,10 +15780,20 @@ function fcPkAutoRefresh(){
   const aL=fcAutoMap('langges')||{}, aF=fcAutoMap('fansi')||{};
   const cL=fcCalOrders('langges', m, aL, tmp);
   const cF=fcCalOrders('fansi',   m, aF, tmp);
-  return {
+  const r={
     langges: fcPcsStyles('langges', m, fcCalK('langges'), cL.sample, cL.bulk),
     fansi  : fcPcsStyles('fansi',   m, fcCalK('fansi'),   cF.sample, cF.bulk)
   };
+  // v2.74：② 的单数没填 → fcPcsStyles 给 null；回落到「打开弹窗时算的预测值」。
+  // 以前这里直接给 null，① 那行就只剩一句「算不出来」的长提示 ——
+  // 但用户要的恰恰是「之前预测多少」，那是有数的，只是不在「当月单数×系数」这条路上。
+  ['langges','fansi'].forEach(sh=>{
+    const b=(fcPkPredBase&&fcPkPredBase[sh])||{};
+    ['pcs','styles'].forEach(k=>{
+      if(typeof r[sh][k]!=='number' && typeof b[k]==='number') r[sh][k]=b[k];
+    });
+  });
+  return r;
 }
 // 弹窗里 4 个格子（朗格斯/凡适 × 件数/款数）一改 → 合计立刻重算；合计始终是「修正后」的两店之和
 function fcPkRecalc(){
@@ -15738,6 +15802,14 @@ function fcPkRecalc(){
   const rd=id=>{ const el=document.getElementById(id); if(!el) return null;
     const t=String(el.value||'').trim(); return (t===''||isNaN(Number(t))||Number(t)<0)?null:Number(t); };
   let sp=0, ss=0, hp=false, hs=false, ap=0, ast=0, hap=false, hast=false;
+  // v2.74：每格上面那行统一叫「预测 xxx」——跟表格里那一格的小字是同一个数、同一个说法
+  // 拿不到依据时就写「预测 —」，不再念那句绕口的长提示
+  const setPred=(el,v)=>{
+    if(!el) return;
+    const ok=(typeof v==='number' && isFinite(v));
+    el.textContent = ok ? ('预测 '+fcNum(Math.round(v))) : '预测 —';
+    el.classList.toggle('na', !ok);
+  };
   FC_SHOPS.forEach(s=>{
     const sh=s[0], a=(fcPkAuto&&fcPkAuto[sh])||{};
     const p=rd('fcPk_'+sh+'_pcs'), st=rd('fcPk_'+sh+'_styles');
@@ -15747,17 +15819,15 @@ function fcPkRecalc(){
     if(sv!==null){ ss+=sv; hs=true; }
     if(typeof a.pcs==='number'){ ap+=a.pcs; hap=true; }
     if(typeof a.styles==='number'){ ast+=a.styles; hast=true; }
-    const e1=document.getElementById('fcPkAuto_'+sh+'_pcs');
-    if(e1) e1.textContent=(typeof a.pcs==='number')?('自动 '+fcNum(Math.round(a.pcs))):'没有自动值（这个月缺单数或系数）';
-    const e2=document.getElementById('fcPkAuto_'+sh+'_styles');
-    if(e2) e2.textContent=(typeof a.styles==='number')?('自动 '+fcNum(Math.round(a.styles))):'没有自动值（这个月缺单数或系数）';
+    setPred(document.getElementById('fcPkAuto_'+sh+'_pcs'), a.pcs);
+    setPred(document.getElementById('fcPkAuto_'+sh+'_styles'), a.styles);
   });
   const s1=document.getElementById('fcPkSumPcs'), s2=document.getElementById('fcPkSumStyles');
   if(s1) s1.textContent = hp?fcNum(Math.round(sp)):'—';
   if(s2) s2.textContent = hs?fcNum(Math.round(ss)):'—';
   const g1=document.getElementById('fcPkAutoSumPcs'), g2=document.getElementById('fcPkAutoSumStyles');
-  if(g1) g1.textContent = hap?('自动 '+fcNum(Math.round(ap))):'';
-  if(g2) g2.textContent = hast?('自动 '+fcNum(Math.round(ast))):'';
+  setPred(g1, hap?ap:null);
+  setPred(g2, hast?ast:null);
 }
 // ---------- v2.61：预测校准 —— 用「修正值」反推系数，让模型越用越准 ----------
 // 原理：件数 / 款数 = 单数 × 系数。系数偏了，每个月都偏同一个方向，修某个月只是治标。
@@ -16068,7 +16138,7 @@ function fcSeries(scope){
   const shops = shopsAll ? FC_SHOPS.map(s=>s[0]) : [scope];
   const K={}, shopAuto={};
   shops.forEach(sh=>{ K[sh]=fcCalK(sh); shopAuto[sh]=fcAutoMap(sh)||{}; });
-  return months.map(m=>{
+  const rows = months.map(m=>{
     const hasAuto = !!auto[m];   // v2.72：这个月工作台里到底有没有源数据（没有就是全靠手填）
     const a = auto[m] || {orders:0, sample:0, bulk:0, amount:0, buyers:0};
     const man = (fc.months||{})[m] || {};
@@ -16126,6 +16196,30 @@ function fcSeries(scope){
             partial:partial, scale:scale, est:est,
             man:manN>0 || !!man.note || pkMan, note:man.note||''};
   });
+  // ---------- v2.74：给「只填了件数 / 款数」的月份补上「预测值」，好做对比 ----------
+  // 用户原话：「这个地方填写的时候，同时显示之前预测的数据，在预测数据的下面留空，填实际数据，这样对比清晰」
+  // 为什么必须补：pcsAuto 是「当月单数 × 系数」。待补录的月份工作台里一条单都没有 → 当月单数是 0 →
+  //   永远算出 null → 表格里手填的数下面光秃秃、弹窗里只写「没有自动值」，用户根本看不到可对比的预测数。
+  // 怎么补：用**这个月之前已经算好的那几个月**（rows 的前缀，est 都在手上）跑一次预测，取到这个月那一期。
+  //   因为直接用 rows 前缀，不会重扫全量订单，也不会递归调 fcSeries。
+  try{
+    rows.forEach(r=>{
+      if(r.pcsAuto!==null && r.stylesAuto!==null) return;
+      const before = rows.filter(x=>x.month < r.month);
+      if(!before.length) return;
+      const gap = fcMonthsBetween(before[before.length-1].month, r.month);
+      if(gap<1 || gap>18) return;   // 中间空了太久就别硬推，宁可不显示
+      // 一律不传系数：对「历史件数 / 款数序列」直接外推。
+      // 传了系数会变成「预测单数 × 系数」，跟 all 视图（两店合计序列外推）算出的是两套数，
+      // 同一个月份在「全部」和单店视图下就会显示两个不同的预测值。
+      const fArr = fcForecast(before, gap, (fc.cfg&&fc.cfg.method)||'auto', null);
+      const it = fArr[gap-1];
+      if(!it) return;
+      if(r.pcsAuto===null && typeof it.pcs==='number') r.pcsAuto=it.pcs;
+      if(r.stylesAuto===null && typeof it.styles==='number') r.stylesAuto=it.styles;
+    });
+  }catch(e){ console.warn('[预测] 补预测值 '+e.message); }
+  return rows;
 }
 // ---------- 淡旺季：只用「自己家的历史」算（同月平均法），不套行业预设 ----------
 // 做法：把历史按自然月分组求平均，再除以总平均 → 该月的季节系数，最后归一化让 12 个月平均=1。
@@ -17285,7 +17379,8 @@ function fcOpenMonth(m){
   document.getElementById('modalFcMonthTitle').textContent = (isFuture?'设定目标 / 补录 · ':'手工修正 · ')+fcMonthLabel(m);
   document.getElementById('fcMonthKey').value=m;
   // v2.73：这句原来写「修正前」，明细表已经改成「预测 xxx」了，这里跟着改，别两套说法
-  const chatTip = '<br><span style="color:var(--text-muted)">保存后，明细里这一格会显示两个数：<b>上面是你填的实际数</b>，下面一行「<b>预测 xxx</b>」是系统原来推的数。</span>';
+  // v2.74：① 已改成「预测在上、实际填在下」，这句说明跟着同步，别再让人以为只有保存后才看得到
+  const chatTip = '<br><span style="color:var(--text-muted)">① 每格<b style="color:#b45309">上面是预测数</b>、<b>下面填实际数</b>；保存后明细表里也是这么显示 —— 上面你填的实际数，下面一行「<b>预测 xxx</b>」，两处是同一个数。</span>';
   // v2.70：这个月工作台里一条源数据都没有时，只填订单数会让其余各列显示 0 —— 先提醒一句，别让人以为改坏了
   // v2.71：过完的月份也走这条提醒（以前只在「未来月」才提醒，导致 11 月填完满是 0 却没人提示）
   const noSrc = !((fcAutoMap('all')||{})[m]);
@@ -17306,9 +17401,21 @@ function fcOpenMonth(m){
   const _aL=fcAutoMap('langges')||{}, _aF=fcAutoMap('fansi')||{};
   const _cL=fcCalOrders('langges', m, _aL, fc.months||{});
   const _cF=fcCalOrders('fansi',   m, _aF, fc.months||{});
+  // v2.74：「这个月原来预测多少」按店各算一份 —— 弹窗①每格上面那行显示的就是它。
+  // 取 fcSeries 的 pcsAuto：有源数据的月份它就是「当月单数×系数」，
+  // 没源数据的月份（待补录）由 v2.74 新加的补算逻辑用前面几个月的历史预测出来。
+  fcPkPredBase={
+    langges: fcPkPredVal('langges', m),
+    fansi  : fcPkPredVal('fansi',   m)
+  };
+  const _fb=(sh,o)=>{
+    const b=fcPkPredBase[sh]||{};
+    return { pcs:(typeof o.pcs==='number')?o.pcs:(typeof b.pcs==='number'?b.pcs:null),
+             styles:(typeof o.styles==='number')?o.styles:(typeof b.styles==='number'?b.styles:null) };
+  };
   fcPkAuto={
-    langges: fcPcsStyles('langges', m, fcCalK('langges'), _cL.sample, _cL.bulk),
-    fansi  : fcPcsStyles('fansi',   m, fcCalK('fansi'),   _cF.sample, _cF.bulk)
+    langges: _fb('langges', fcPcsStyles('langges', m, fcCalK('langges'), _cL.sample, _cL.bulk)),
+    fansi  : _fb('fansi',   fcPcsStyles('fansi',   m, fcCalK('fansi'),   _cF.sample, _cF.bulk))
   };
   fcPkAutoKey='';   // v2.73：打开哪个月都按当前数据重算一遍，别沿用上一次的缓存
   FC_SHOPS.forEach(x=>{
