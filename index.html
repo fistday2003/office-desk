@@ -657,6 +657,11 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 .modal .form-group{margin-bottom:14px}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
 .modal-actions .btn{min-width:80px;justify-content:center}
+/* v2.73：内容长的弹窗（订单预测「修正」）把按钮条钉在底部 ——
+   以前它在滚动区最末尾，填完上半部分看不到「保存」，直接关掉 = 白填（用户 11 月就栽在这里） */
+.modal-actions.fc-sticky{position:sticky;bottom:-24px;margin:18px -24px -24px;padding:12px 24px 16px;
+  background:var(--card-bg);border-top:1px solid var(--border);box-shadow:0 -8px 18px rgba(0,0,0,.07);z-index:6;border-radius:0 0 var(--radius) var(--radius)}
+@media (max-width:768px){.modal-actions.fc-sticky{bottom:-20px;margin:16px -20px -20px;padding:10px 20px 14px}}
 /* ===== 自动三点同步 ===== */
 .as-box{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:#f8fafc}
 .as-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1790,7 +1795,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.72 · 2026-12-05</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.73 · 2026-12-05</div>
     </div>
   </aside>
 
@@ -2688,7 +2693,10 @@ tr:hover .fr-fwd-acts{opacity:1}
 <!-- ====== 订单预测：手工修正 / 定目标 ====== -->
 <div class="modal-overlay" id="modalFcMonth" style="display:none">
   <div class="modal" style="width:min(560px,95vw)">
-    <h3 id="modalFcMonthTitle">手工修正 / 定目标</h3>
+    <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <h3 id="modalFcMonthTitle" style="margin:0">手工修正 / 定目标</h3>
+      <span style="font-size:11.5px;color:var(--primary)">填完点最下面的「保存」才生效</span>
+    </div>
     <input type="hidden" id="fcMonthKey">
     <div id="fcMonthHint" style="font-size:12.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px"></div>
     <!-- v2.60：按项目（朗格斯 / 凡适）修正「样品件数 / 大货款数」——只改这两项，合计随修正实时重算 -->
@@ -2739,10 +2747,10 @@ tr:hover .fr-fwd-acts{opacity:1}
         <div class="form-group" style="flex:1 1 140px"><label>目标金额（USD）</label><input type="number" id="fcGamount" min="0" step="1"></div>
       </div>
     </div>
-    <div class="modal-actions">
+    <div class="modal-actions fc-sticky">
       <button class="btn" onclick="fcClearMonth()" style="margin-right:auto">清除本月的修正和目标</button>
-      <button class="btn" onclick="closeModal('modalFcMonth')">取消</button>
-      <button class="btn btn-primary" onclick="fcSaveMonth()">保存</button>
+      <button class="btn" onclick="fcCancelMonth()">取消</button>
+      <button class="btn btn-primary" onclick="fcSaveMonth()" style="min-width:104px;font-weight:700">保存</button>
     </div>
   </div>
 </div>
@@ -2969,7 +2977,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.72';
+const APP_VERSION = 'v2.73';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -6357,7 +6365,18 @@ function renderDonutChart(p0,p1,p2,total){
 // ============================================================
 //  MODALS & CONFIRM
 // ============================================================
-function closeModal(id){document.getElementById(id).style.display='none';editingId=null}
+function closeModal(id){
+  // v2.73：订单预测「修正」弹窗里填了数却没点保存就关 → 先问一句。
+  // 用户 11 月就是这么丢的：填完 ①②，保存按钮还在滚动区最底下没看见，直接关掉，表格里一点没变。
+  if(id==='modalFcMonth' && fcDirty){ fcAskSave(); return; }
+  document.getElementById(id).style.display='none';editingId=null
+}
+// 「填了没保存」的拦截：确定 = 现在保存（存完自动关），取消 = 留在弹窗里接着改（数不丢）
+function fcAskSave(){
+  showConfirm('这个月的数还没点「保存」，关掉就白填了。现在保存吗？', function(){ fcDirty=false; fcSaveMonth(); });
+}
+// 弹窗里的「取消」走这条：明确放弃，不再拦
+function fcCancelMonth(){ fcDirty=false; closeModal('modalFcMonth'); }
 function showConfirm(msg,cb){
   document.getElementById('confirmMsg').textContent = msg;
   document.getElementById('confirmDialog').style.display = 'flex';
@@ -6462,7 +6481,12 @@ document.getElementById('confirmNo').addEventListener('click',()=>{
 
 // Close modals on overlay click
 document.querySelectorAll('.modal-overlay').forEach(ov=>{
-  ov.addEventListener('click',function(e){if(e.target===this) this.style.display='none';});
+  ov.addEventListener('click',function(e){
+    if(e.target!==this) return;
+    // v2.73：点遮罩关「修正」弹窗时也走同一道「还没保存」的拦截
+    if(this.id==='modalFcMonth' && fcDirty){ fcAskSave(); return; }
+    this.style.display='none';
+  });
 });
 
 // ============================================================
@@ -15662,16 +15686,55 @@ function fcPkHas(m){
 }
 // 弹窗里「自动值」的缓存（打开弹窗时算一次，供实时合计用）
 let fcPkAuto=null;
-// 修正过 → 表格里多显示一行「修正前 xxx」，让人一眼看出改了多少
+// v2.73：修正弹窗里改过东西但还没保存 → 关弹窗时拦一下
+let fcDirty=false;
+function fcDirtyBind(box){
+  if(!box || box.__fcDirtyBound) return;
+  box.__fcDirtyBound=true;
+  box.addEventListener('input', function(){ fcDirty=true; });
+  box.addEventListener('change', function(){ fcDirty=true; });
+}
+// v2.73：文案改成「预测 xxx」—— 用户要的是「实际值 vs 预测值」的对比，
+// 「修正前」看不出那是预测数（他原话：要有一个预测数跟实际值的对比）
 function fcOrigCell(autoV, curV){
   if(autoV===null||autoV===undefined) return '';
   if(curV===null||curV===undefined) return '';
   const a=Math.round(Number(autoV)), c=Math.round(Number(curV));
   if(!isFinite(a) || a===c) return '';
-  return '<div class="fc-orig" title="自动折算值 '+fcNum(autoV)+'，手工改成 '+fcNum(curV)+'">修正前 '+fcNum(a)+'</div>';
+  return '<div class="fc-orig" title="系统按系数推的预测值 '+fcNum(autoV)+'，你填的实际数是 '+fcNum(curV)+'">预测 '+fcNum(a)+'</div>';
+}
+// v2.73：① 的「自动值」要跟着 ② 里刚填的单数走。
+// 以前它只是「打开弹窗那一刻」的快照 —— 先填 ② 再回头看 ①，灰字永远写着「没有自动值」，
+// 用户会以为系统算不出来（其实是他填的单数没参与进来）。
+let fcPkAutoKey='';
+function fcPkAutoRefresh(){
+  const el=document.getElementById('fcMonthKey');
+  const m=el?String(el.value||'').trim():'';
+  if(!m) return null;
+  const nv=id=>{const e=document.getElementById(id);const t=e?String(e.value||'').trim():'';
+    return (t!==''&&!isNaN(Number(t))&&Number(t)>=0)?Number(t):null;};
+  const o=nv('fcMorders'), sm=nv('fcMsample'), bl=nv('fcMbulk');
+  const key=[m,o,sm,bl].join('|');
+  if(key===fcPkAutoKey) return fcPkAuto;   // 单数没变就不重算（fcAutoMap 要扫全量单，别每敲一个字都跑）
+  fcPkAutoKey=key;
+  const tmp=Object.assign({}, fc.months||{});
+  const cur=Object.assign({}, (fc.months||{})[m]||{});
+  if(o !==null) cur.orders=o;
+  if(sm!==null) cur.sample=sm;
+  if(bl!==null) cur.bulk=bl;
+  tmp[m]=cur;
+  const aL=fcAutoMap('langges')||{}, aF=fcAutoMap('fansi')||{};
+  const cL=fcCalOrders('langges', m, aL, tmp);
+  const cF=fcCalOrders('fansi',   m, aF, tmp);
+  return {
+    langges: fcPcsStyles('langges', m, fcCalK('langges'), cL.sample, cL.bulk),
+    fansi  : fcPcsStyles('fansi',   m, fcCalK('fansi'),   cF.sample, cF.bulk)
+  };
 }
 // 弹窗里 4 个格子（朗格斯/凡适 × 件数/款数）一改 → 合计立刻重算；合计始终是「修正后」的两店之和
 function fcPkRecalc(){
+  const fresh=fcPkAutoRefresh();
+  if(fresh) fcPkAuto=fresh;
   const rd=id=>{ const el=document.getElementById(id); if(!el) return null;
     const t=String(el.value||'').trim(); return (t===''||isNaN(Number(t))||Number(t)<0)?null:Number(t); };
   let sp=0, ss=0, hp=false, hs=false, ap=0, ast=0, hap=false, hast=false;
@@ -17212,6 +17275,7 @@ function fcOpenMonth(m){
   if(!box) return;
   if(!m){ fcOpenPick(); return; }
   fcMonthKey=m;
+  fcDirty=false; fcDirtyBind(box);   // v2.73：每次打开都算「没改过」；用户一动手就标记未保存
   const s=fcSeries(fc.cfg.scope).filter(x=>x.month===m)[0];
   const man=(fc.months||{})[m]||{};
   const goal=(fc.goals||{})[m]||{};
@@ -17245,6 +17309,7 @@ function fcOpenMonth(m){
     langges: fcPcsStyles('langges', m, fcCalK('langges'), _cL.sample, _cL.bulk),
     fansi  : fcPcsStyles('fansi',   m, fcCalK('fansi'),   _cF.sample, _cF.bulk)
   };
+  fcPkAutoKey='';   // v2.73：打开哪个月都按当前数据重算一遍，别沿用上一次的缓存
   FC_SHOPS.forEach(x=>{
     const sh=x[0], b=(fcPkOf(m)[sh]||{});
     const pv=v=>(v===undefined||v===null||v==='')?'':v;
@@ -17272,7 +17337,7 @@ function fcOpenMonth(m){
 }
 function fcSaveMonth(){
   const m=String(document.getElementById('fcMonthKey').value||'').trim();
-  if(!m) return;
+  if(!m){ showToast('先选一个月份：点「＋ 补录 / 修正某个月」'); return; }
   const gv=id=>{ const el=document.getElementById(id); return el?String(el.value||'').trim():''; };
   const rdv=id=>{ const v=gv(id); return (v!==''&&!isNaN(Number(v)))?Number(v):null; };
   const o={};
@@ -17314,18 +17379,37 @@ function fcSaveMonth(){
   if(Object.keys(o).length || note){ o.note=note; fc.months[m]=o; } else delete fc.months[m];
   // v2.72：只填了①（件数 / 款数）、② 全空时，明说订单数和金额还是 0 —— 否则用户以为整行都是实际数了
   const onlyPk = !!(o.pk && Object.keys(o.pk).length) && o.orders===undefined && o.sample===undefined && o.bulk===undefined;
+  // v2.73：把「实际 vs 原预测」直接写进提示 —— 用户要的就是「填完马上看见对比」，
+  // 以前只弹一句「已保存」，他得自己去表格里找，还以为没生效
+  let _cmpTxt='';
+  try{
+    const _sr=fcSeries(fc.cfg.scope).filter(x=>x.month===m)[0];
+    if(_sr){
+      const _p=[], _r=v=>Math.round(Number(v));
+      const _one=(lab,cur,auto)=>{
+        if(typeof cur!=='number') return;
+        if(typeof auto==='number' && _r(cur)!==_r(auto)) _p.push(lab+' '+fcNum(_r(cur))+'（原预测 '+fcNum(_r(auto))+'）');
+        else _p.push(lab+' '+fcNum(_r(cur)));
+      };
+      _one('样品件', _sr.pcs, _sr.pcsAuto);
+      _one('大货款', _sr.styles, _sr.stylesAuto);
+      if(_p.length) _cmpTxt='：'+_p.join(' · ');
+    }
+  }catch(e){ console.warn('[预测] 对比文本 '+e.message); }
+  fcDirty=false;
   closeModal('modalFcMonth');
   saveAll();
   // v2.61：存完立刻用新样本试着校准一次（样本不够 / 偏差在容差内就什么也不做）
   let cal=0;
   try{ cal=fcLearnRun(false); }catch(e){ console.warn('[预测校准] '+e.message); }
   renderFc();
-  if(!cal) showToast('✓ 已保存 '+fcMonthLabel(m)+(onlyPk?'（只记了件数 / 款数，订单数和金额仍是 0）':''), 'success');
+  if(!cal) showToast('✓ 已保存 '+fcMonthLabel(m)+_cmpTxt+(onlyPk?'（②没填，订单数 / 金额这一行显示「—」）':''), 'success');
 }
 function fcClearMonth(){
   const m=String(document.getElementById('fcMonthKey').value||'').trim();
   if(!m) return;
   delete fc.months[m]; delete fc.goals[m];
+  fcDirty=false;
   closeModal('modalFcMonth');
   saveAll(); renderFc();
   showToast('已清除 '+fcMonthLabel(m)+' 的手工数据和目标');
