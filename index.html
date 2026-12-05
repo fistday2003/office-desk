@@ -2702,7 +2702,7 @@ tr:hover .fr-fwd-acts{opacity:1}
     <!-- v2.60：按项目（朗格斯 / 凡适）修正「样品件数 / 大货款数」——只改这两项，合计随修正实时重算 -->
     <div style="border:1px solid var(--border);border-radius:8px;padding:7px 10px 5px;margin-bottom:10px">
       <div style="font-size:12.5px;font-weight:600;margin-bottom:1px">① 按项目填 · 这个月实际寄了多少 / 下了多少</div>
-      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:5px">按朗格斯 / 凡适分开填。<b>一款只寄一件样衣的，样品件数直接填款数</b>（例：客户样 76 款 → 填 76；大货 21 款 → 大货款数填 21）。<br>留空 = 用自动折算值（下面灰字就是自动值，也就是修正前的数）。</div>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:5px">按朗格斯 / 凡适分开填。<b>一款只寄一件样衣的，样品件数直接填款数</b>（例：客户样 76 款 → 填 76；大货 21 款 → 大货款数填 21）。<br>留空 = 用自动折算值（下面那行灰字就是自动值）。</div>
       <table style="width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed">
         <thead><tr>
           <th style="text-align:left;padding:0 6px 3px;font-weight:500;color:var(--text-secondary);width:64px">项目</th>
@@ -2731,9 +2731,9 @@ tr:hover .fr-fwd-acts{opacity:1}
     <div style="font-size:12.5px;font-weight:600;margin:2px 0 1px">② 整月的笔数与金额（两店合计，选填）</div>
     <div style="font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:6px">下面三格填的是<b>笔数</b>（几笔单），<b>不是款数</b> —— 不知道就留空，不会影响上面①填的件数 / 款数。</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <div class="form-group" style="flex:1 1 100px"><label>订单数（笔）</label><input type="number" id="fcMorders" min="0" step="1"></div>
-      <div class="form-group" style="flex:1 1 100px"><label>样品单数（笔）</label><input type="number" id="fcMsample" min="0" step="1"></div>
-      <div class="form-group" style="flex:1 1 100px"><label>大货单数（笔）</label><input type="number" id="fcMbulk" min="0" step="1"></div>
+      <div class="form-group" style="flex:1 1 100px"><label>订单数（笔）</label><input type="number" id="fcMorders" min="0" step="1" oninput="fcPkRecalc()"></div>
+      <div class="form-group" style="flex:1 1 100px"><label>样品单数（笔）</label><input type="number" id="fcMsample" min="0" step="1" oninput="fcPkRecalc()"></div>
+      <div class="form-group" style="flex:1 1 100px"><label>大货单数（笔）</label><input type="number" id="fcMbulk" min="0" step="1" oninput="fcPkRecalc()"></div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <div class="form-group" style="flex:1 1 140px"><label>金额（USD）</label><input type="number" id="fcMamount" min="0" step="1"></div>
@@ -16873,7 +16873,7 @@ function renderFc(){
   if(_oldN>0){
     h+='<div style="text-align:center;margin-top:10px"><button class="btn btn-sm" id="fcOldBtn" data-more="展开更早的 '+_oldN+' 个月" onclick="fcToggleOld()">'+(fcShowOld?'收起更早的月份':'展开更早的 '+_oldN+' 个月')+'</button></div>';
   }
-  h+='<div class="fc-note"><b>「待补录」= 这个月已经过完（或就是这个月）、但工作台里还没有它的单</b> —— 表格里那几列是系统按历史推的数，点「<b>修正</b>」把实际数填进去，这一行立刻变成实际月，后面的预测也跟着重算。<br><b>「—」= 这个数不知道，不是 0</b>（比如 11 月只填了件数 / 款数、没填单数，单数那几列就是「—」，也不参与预测）。<br>「修正」只影响本模块的预测输入，<b>不会改动经营分析里的原始订单 / 收款数据</b>；留空的字段仍然用自动统计值。<b>「样品件」「大货款」两列在弹窗的「① 按项目填」里按朗格斯 / 凡适分开手填</b>（一款一件就把款数填进件数那格），弹窗的「②」填整月的笔数和金额、不知道可以留空：填过的月份这一列会多显示一行「修正前 xxx」，表格里的数（含合计）<b>已经是修正后的数</b>，预测也会跟着修正后的历史走。</div>';
+  h+='<div class="fc-note"><b>「待补录」= 这个月已经过完（或就是这个月）、但工作台里还没有它的单</b> —— 表格里那几列是系统按历史推的数，点「<b>修正</b>」把实际数填进去，这一行立刻变成实际月，后面的预测也跟着重算。<br><b>「—」= 这个数不知道，不是 0</b>（比如 11 月只填了件数 / 款数、没填单数，单数那几列就是「—」，也不参与预测）。<br>「修正」只影响本模块的预测输入，<b>不会改动经营分析里的原始订单 / 收款数据</b>；留空的字段仍然用自动统计值。<b>「样品件」「大货款」两列在弹窗的「① 按项目填」里按朗格斯 / 凡适分开手填</b>（一款一件就把款数填进件数那格），弹窗的「②」填整月的笔数和金额、不知道可以留空：填过的月份这一格会多显示一行「<b>预测 xxx</b>」（上面是你填的实际数，下面是系统原来推的数），表格里的数（含合计）<b>已经是修正后的数</b>，预测也会跟着修正后的历史走。</div>';
   h+='</div>';
   // ---------- v2.61：预测校准（用你的修正反推系数） ----------
   h+=fcLearnHtml();
@@ -17284,7 +17284,8 @@ function fcOpenMonth(m){
   const gone = (ph==='past');
   document.getElementById('modalFcMonthTitle').textContent = (isFuture?'设定目标 / 补录 · ':'手工修正 · ')+fcMonthLabel(m);
   document.getElementById('fcMonthKey').value=m;
-  const chatTip = '<br><span style="color:var(--text-muted)">① 只改「样品件数 / 大货款数」（按朗格斯 / 凡适分开填）；改过的月份，月度明细里会同时显示修正后的数和「修正前」的数。</span>';
+  // v2.73：这句原来写「修正前」，明细表已经改成「预测 xxx」了，这里跟着改，别两套说法
+  const chatTip = '<br><span style="color:var(--text-muted)">保存后，明细里这一格会显示两个数：<b>上面是你填的实际数</b>，下面一行「<b>预测 xxx</b>」是系统原来推的数。</span>';
   // v2.70：这个月工作台里一条源数据都没有时，只填订单数会让其余各列显示 0 —— 先提醒一句，别让人以为改坏了
   // v2.71：过完的月份也走这条提醒（以前只在「未来月」才提醒，导致 11 月填完满是 0 却没人提示）
   const noSrc = !((fcAutoMap('all')||{})[m]);
