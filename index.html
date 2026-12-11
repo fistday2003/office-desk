@@ -782,10 +782,23 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 .cg-trend circle{fill:var(--card-bg);stroke:var(--primary);stroke-width:2}
 .cg-modal-tip{font-size:12.5px;color:var(--text-muted);line-height:1.75;margin-bottom:14px}
 .cg-week-top{display:flex;gap:10px;flex-wrap:wrap}
-.cg-paste{background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px}
-.cg-paste textarea{min-height:64px;background:var(--card-bg);font-size:14px}
+.cg-paste{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.cg-paste textarea{min-height:56px;background:var(--card-bg);font-size:14px}
 .cg-paste-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
 .cg-paste-hint{font-size:11px;color:var(--text-muted);line-height:1.6}
+/* v2.76：投放区（拖文件 / 截图进来，或点这里选） */
+.cg-drop{display:block;border:2px dashed var(--border);border-radius:9px;background:var(--card-bg);padding:11px 13px;cursor:pointer;transition:var(--transition)}
+.cg-drop:hover{border-color:var(--primary);background:var(--primary-light)}
+.cg-drop-row{display:flex;align-items:center;gap:10px}
+.cg-drop-ic{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--primary-light);font-size:17px;line-height:1}
+.cg-drop-main{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;line-height:1.5;color:var(--text)}
+.cg-drop-sub{margin-top:6px;padding-left:44px;font-size:11.5px;color:var(--text-muted);line-height:1.6}
+.cg-drop-btn{flex:0 0 auto;white-space:nowrap}
+.cg-paste-label{display:block;font-size:11.5px;color:var(--text-muted);margin:10px 0 4px}
+.cg-prog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--text-secondary)}
+.cg-prog-txt{flex:0 1 auto;min-width:0}
+.cg-prog-track{flex:1 1 90px;height:6px;border-radius:99px;background:var(--border);overflow:hidden}
+.cg-prog-track i{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width .25s}
 .cg-draft-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 8px;font-size:12.5px;color:var(--text-secondary)}
 .cg-draft-box{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;padding-right:2px}
 .cg-draft-row{display:flex;gap:8px;align-items:center}
@@ -801,6 +814,9 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
   .cg-tools{width:100%}
   .cg-tools .btn{flex:1 1 auto}
   .cg-grid{grid-template-columns:1fr}
+  .cg-drop{padding:10px 12px}
+  .cg-drop-sub{display:none}                    /* 手机上省纵向空间，主标题已说清怎么用 */
+  .cg-drop-btn{display:none}                    /* 整块都能点，不用再摆一个按钮 */
   .cg-draft-row .nn{flex:0 0 84px}
   .cg-tbl{font-size:12px}
   .cg-tbl th,.cg-tbl td{padding:6px 5px}
@@ -1913,7 +1929,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.75 · 2026-12-11</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.76 · 2026-12-11</div>
     </div>
   </aside>
 
@@ -2536,19 +2552,32 @@ tr:hover .fr-fwd-acts{opacity:1}
 
 <!-- ====== MODAL: 录某一周的客户数（客群跟进 v2.75）====== -->
 <div class="modal-overlay" id="modalCgWeek" style="display:none">
-  <div class="modal" style="width:min(700px,95vw)">
+  <div class="modal" style="width:min(700px,95vw);max-width:min(700px,95vw)">
     <h3 id="modalCgWeekTitle" style="margin:0">录本周客户数</h3>
-    <p class="cg-modal-tip">一行一个销售，填<b>这周他名下有多少个客户</b>。最省事：从 Excel 把「销售名 + 客户数」两列复制，粘进下面的框点「解析」，自动填成表。</p>
+    <p class="cg-modal-tip">一行一个销售，填<b>这周他名下有多少个客户</b>。最省事：<b>把 Excel / CSV / 截图直接拖进来</b>，自动解析成下面的表；也可以从 Excel 复制两列粘进框里点「解析」。</p>
     <div class="cg-week-top">
       <div class="form-group" style="flex:0 0 170px"><label>统计日 *</label><input type="date" id="cgWeekDate"></div>
       <div class="form-group" style="flex:1 1 200px"><label>这周的说明（可留空）</label><input type="text" id="cgWeekNote" placeholder="如：含 3 个新签的样品客户"></div>
     </div>
     <div class="cg-paste">
-      <label>从 Excel 粘贴（销售名 + 客户数，一行一个）</label>
-      <textarea id="cgPasteBox" rows="3" placeholder="张三&#9;42&#10;李四&#9;31"></textarea>
+      <div class="cg-drop" id="cgDropZone" data-drop-to="cgFileInput" onclick="cgPickFiles()" title="点这里选文件，或直接把文件拖进来">
+        <div class="cg-drop-row">
+          <div class="cg-drop-ic">📥</div>
+          <div class="cg-drop-main">把 <b>Excel / CSV / 截图</b> 拖到这里，或点这里选文件</div>
+          <button class="btn btn-ghost btn-sm cg-drop-btn" type="button" onclick="event.stopPropagation();cgPickFiles()">选择文件</button>
+        </div>
+        <div class="cg-drop-sub">支持 xlsx · xlsm · csv · tsv · txt · 图片　｜　Excel 读第一张工作表的前两列；截图在本机识别，<b>不上传</b></div>
+      </div>
+      <input type="file" id="cgFileInput" multiple style="display:none" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.png,.jpg,.jpeg,.webp,.bmp" onchange="cgFilesPicked(this.files)">
+      <div class="cg-prog" id="cgProg" style="display:none">
+        <span class="cg-prog-txt" id="cgProgTxt">识别中…</span>
+        <span class="cg-prog-track"><i id="cgProgFill"></i></span>
+      </div>
+      <label class="cg-paste-label">或者直接粘贴（从 Excel 复制「销售名 + 客户数」两列，一行一个）</label>
+      <textarea id="cgPasteBox" rows="2" placeholder="张三&#9;42&#10;李四&#9;31"></textarea>
       <div class="cg-paste-acts">
         <button class="btn btn-ghost btn-sm" onclick="cgParsePaste()">解析并填入下表</button>
-        <span class="cg-paste-hint">Tab / 逗号 / 空格分隔都认；粘贴带表头也行，认不出数字的行自动跳过</span>
+        <span class="cg-paste-hint">Tab / 逗号 / 空格分隔都认；带表头也行，认不出数字的行自动跳过</span>
       </div>
     </div>
     <div class="cg-draft-head">
@@ -3164,7 +3193,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.75';
+const APP_VERSION = 'v2.76';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -9549,7 +9578,8 @@ function frLoadTesseract(){
 async function frGetWorker(){
   const T=await frLoadTesseract();
   if(!frTessWorkerP){
-    frTessWorkerP=(async()=>{ const w=await T.createWorker('chi_sim+eng', 1, {logger:()=>{}}); return w; })();
+    // v2.76：留一个全局钩子，让别的模块（客群跟进）能拿到识别进度；没设钩子时和原来一样什么都不做
+    frTessWorkerP=(async()=>{ const w=await T.createWorker('chi_sim+eng', 1, {logger:(m)=>{ try{ const h=window.__ocrLogHook; if(typeof h==='function') h(m); }catch(_){} }}); return w; })();
   }
   return frTessWorkerP;
 }
@@ -22083,6 +22113,200 @@ function cgParsePaste(){
   cgDraftRender();
   showToast('✓ 认出 '+out.length+' 人'+(skip? '，跳过 '+skip+' 行（没数字的表头/空行）':''), 'info');
 }
+// ---------- v2.76：拖入 / 选择文件（Excel · CSV · 截图）→ 解析成草稿行 ----------
+// 复用运费模块已有的「文件 → 二维数组 / 文字」能力（手写 xlsx 解包 + Tesseract OCR），不引任何新库。
+const CG_OCR_MAX = 6;          // 一次最多处理几个文件，防止一口气拖 30 个卡住
+let cgIngestBusy = false;
+
+function cgPickFiles(){
+  const i = document.getElementById('cgFileInput');
+  if(i) i.click();
+}
+function cgProgShow(txt, pct){
+  const w = document.getElementById('cgProg');
+  if(!w) return;
+  w.style.display = 'flex';
+  const t = document.getElementById('cgProgTxt'), f = document.getElementById('cgProgFill');
+  if(t) t.textContent = txt || '';
+  if(f) f.style.width = Math.max(2, Math.min(100, Math.round(pct || 0))) + '%';
+}
+function cgProgHide(){
+  const w = document.getElementById('cgProg');
+  if(w) w.style.display = 'none';
+}
+function cgReadDataUrl(f){
+  return new Promise((res, rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(String(r.result || ''));
+    r.onerror = ()=>rej(new Error('读文件失败'));
+    r.readAsDataURL(f);
+  });
+}
+// 一行里的几格 → {name, n}；认不出返回 null（表头、空行、纯文字都归这一类）
+function cgRowFromCells(cells){
+  cells = (cells || []).map(x=>String(x==null ? '' : x).replace(/\u3000/g,' ').trim());
+  while(cells.length && cells[cells.length-1]==='') cells.pop();
+  if(!cells.length) return null;
+  const isNum = c=>/^[¥$€]?\d+(\.\d+)?$/.test(String(c).replace(/[,\s]/g,''));
+  let nums = [];
+  cells.forEach((c,i)=>{ if(isNum(c)) nums.push({i:i, v:String(c).replace(/[,\s¥$€]/g,'')}); });
+  // 行首的纯序号「1」不是客户数：后面还有别的数字时把它丢掉（Excel 里常有「序号 / 姓名 / 数量」三列）
+  if(nums.length >= 2 && nums[0].i === 0 && /^\d+$/.test(nums[0].v)){ cells[0] = ''; nums = nums.filter(o=>o.i !== 0); }
+  if(!nums.length) return null;
+  const last = nums[nums.length-1];                       // 客户数取最右边那个数字
+  const name = cells.slice(0, last.i).map(x=>x.trim()).filter(Boolean).join(' ').trim();
+  if(!name) return null;
+  return {name:name, n:cgN(last.v)};
+}
+// 一行文字 → 几格（Tab / 逗号 / 分号 / 竖线优先，认不出再按空格切）
+function cgCellsFromLine(line){
+  let s = String(line==null ? '' : line).replace(/\u3000/g,' ').trim();
+  if(!s) return [];
+  s = s.replace(/^\d+\s*[.、)）]\s*/,'');
+  let parts = s.split(/[\t,，;；|]+/).map(x=>x.trim()).filter(x=>x!=='');
+  if(parts.length < 2) parts = s.split(/\s+/).filter(x=>x!=='');
+  return parts;
+}
+// 二维表（xlsx 解析结果）→ 草稿行
+function cgRowsFromSheet(rows){
+  const out = [];
+  (rows || []).forEach(r=>{
+    let cells = (r || []).map(x=>String(x==null ? '' : x).replace(/\u3000/g,' ').trim());
+    const filled = cells.filter(x=>x!=='');
+    if(!filled.length) return;
+    if(filled.length === 1) cells = cgCellsFromLine(filled[0]);   // 整行挤在一格里
+    const one = cgRowFromCells(cells);
+    if(one) out.push(one);
+  });
+  return out;
+}
+// 一段文字（OCR / PDF / Word）→ 草稿行
+function cgRowsFromText(text){
+  const out = [];
+  String(text||'').split(/\r?\n/).forEach(line=>{
+    const cells = cgCellsFromLine(line);
+    if(!cells.length) return;
+    const one = cgRowFromCells(cells);
+    if(one) out.push(one);
+  });
+  return out;
+}
+// 按姓名并入草稿表（同名覆盖数量，其余追加）—— 新一周的草稿里本来就摆着名单，文件只负责填数字
+function cgMergeRows(got){
+  const idx = {};
+  cgDraftRows.forEach((r,i)=>{ const k=String((r&&r.name)||'').trim(); if(k) idx[k]=i; });
+  let add = 0, upd = 0;
+  got.forEach(g=>{
+    const k = String((g&&g.name)||'').trim();
+    if(!k) return;
+    if(idx[k] !== undefined){ cgDraftRows[idx[k]].n = String(g.n); upd++; }
+    else { cgDraftRows.push({name:k, n:String(g.n)}); idx[k] = cgDraftRows.length-1; add++; }
+  });
+  cgDraftRender();
+  return {add:add, upd:upd};
+}
+function cgFilesPicked(list){
+  const files = Array.from(list || []);
+  const inp = document.getElementById('cgFileInput');
+  cgIngest(files).finally(()=>{ if(inp) inp.value = ''; });   // 清空，同一个文件能再选一次
+}
+async function cgIngest(files){
+  if(cgIngestBusy){ showToast('上一个文件还在处理，请稍等一下'); return; }
+  const arr = (files || []).filter(Boolean).slice(0, CG_OCR_MAX);
+  if(!arr.length) return;
+  cgIngestBusy = true;
+  let got = [], errs = [];
+  try{
+    for(let i=0; i<arr.length; i++){
+      const f = arr[i];
+      const nm = String(f.name||'').toLowerCase();
+      const tag = arr.length > 1 ? ('（'+(i+1)+'/'+arr.length+'）') : '';
+      const isImg = /\.(png|jpe?g|gif|bmp|webp)$/.test(nm) || String(f.type||'').indexOf('image/') >= 0;
+      const isXls = /\.(xlsx|xlsm)$/.test(nm);
+      const isOldXls = /\.xls$/.test(nm);
+      const isCsv = /\.(csv|tsv|txt)$/.test(nm);
+      const base = Math.round(i / arr.length * 100);
+
+      cgProgShow(isImg ? ('准备识别图片'+tag+'…') : ('正在读取「'+(f.name||'文件')+'」…'), base + 4);
+      let dataUrl = '';
+      try{ dataUrl = await cgReadDataUrl(f); }
+      catch(e){ errs.push((f.name||'文件')+'：读不出来'); continue; }
+      const rec = {name:f.name||'', type:f.type||'', dataUrl:dataUrl};
+
+      try{
+        if(isImg){
+          window.__ocrLogHook = (m)=>{
+            if(!m) return;
+            const st = String(m.status||'');
+            if(st.indexOf('loading') === 0){
+              cgProgShow('正在下载识别引擎'+tag+'（约 20MB，只需一次）…', base + 8);
+            } else if(st.indexOf('initializ') === 0){
+              cgProgShow('引擎就绪，准备识别'+tag+'…', base + 20);
+            } else if(st === 'recognizing text'){
+              cgProgShow('正在识别'+tag+' '+Math.round((m.progress||0)*100)+'%', base + 20 + (m.progress||0)*70);
+            }
+          };
+          const r = await frOcrImage(rec);
+          const txt = String((r && r.text) || '');
+          const err = String((r && r.err) || '');
+          if(err || !txt.trim()){
+            errs.push((f.name||'图片')+'：'+(err || '没认出字'));
+          } else {
+            const rows = cgRowsFromText(txt);
+            if(rows.length) got = got.concat(rows);
+            else errs.push((f.name||'图片')+'：认出了字，但没找到「姓名 + 数字」，请手动核对');
+          }
+        } else if(isXls){
+          const rows = await frXlsxToRows(frBytesOf(dataUrl));
+          const parsed = cgRowsFromSheet(rows);
+          if(parsed.length) got = got.concat(parsed);
+          else errs.push((f.name||'表格')+'：这张表里没找到「姓名 + 客户数」');
+        } else if(isCsv){
+          const parsed = cgRowsFromText(frDecodeText(frBytesOf(dataUrl)));
+          if(parsed.length) got = got.concat(parsed);
+          else errs.push((f.name||'文件')+'：没找到「姓名 + 数字」');
+        } else if(isOldXls){
+          errs.push((f.name||'文件')+'：老版 .xls 读不了，请在 Excel 里另存为 .xlsx 或 CSV');
+        } else {
+          // Word / PDF / 老 .doc：走文档解包读文字
+          const d = await frDocTextFromFile(rec);
+          const txt = String((d && d.text) || '');
+          if(txt.trim()){
+            const parsed = cgRowsFromText(txt);
+            if(parsed.length) got = got.concat(parsed);
+            else errs.push((f.name||'文件')+'：没找到「姓名 + 数字」');
+          } else {
+            errs.push((f.name||'文件')+'：这个文件读不出内容（支持 xlsx / xlsm / csv / tsv / txt / 图片）');
+          }
+        }
+      }catch(e){
+        errs.push((f.name||'文件')+'：'+((e && e.message) || '解析失败'));
+      }
+      cgProgShow('已处理 '+(i+1)+'/'+arr.length+'…', Math.round((i+1)/arr.length*100));
+    }
+  } finally {
+    window.__ocrLogHook = null;
+    cgIngestBusy = false;
+    setTimeout(cgProgHide, 700);
+  }
+
+  if(!got.length){
+    showToast(errs.length ? ('没能解析出数据 —— '+errs[0]) : '没解析出数据', 'warning');
+    return;
+  }
+  // 同一个名字在多个文件里出现 → 后面的覆盖前面的
+  const uniq = [];
+  got.forEach(g=>{
+    const hit = uniq.filter(x=>x.name === g.name)[0];
+    if(hit) hit.n = g.n; else uniq.push(g);
+  });
+  const m = cgMergeRows(uniq);
+  const total = uniq.reduce((s,r)=>s+cgN(r.n), 0);
+  let msg = '✓ 从文件里认出 '+uniq.length+' 人（新增 '+m.add+' · 填入 '+m.upd+'）· 合计 '+total+' 个客户';
+  if(errs.length) msg += '；'+errs.length+' 个文件没读成：'+errs[0];
+  showToast(msg, errs.length ? 'warning' : 'info');
+}
+
 function cgSaveWeek(){
   const g = cgGroupById(cg.sel);
   if(!g){ showToast('没选中客群，先返回列表点开一个'); return; }
