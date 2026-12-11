@@ -87,7 +87,7 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:4
 /* App Layout */
 .app-container{display:flex;min-height:calc(100vh - var(--header-h))}
 .sidebar{width:var(--sidebar-w);background:var(--card-bg);border-right:1px solid var(--border);padding:16px 0;flex-shrink:0;display:flex;flex-direction:column}
-.sidebar-nav{flex:1}
+.sidebar-nav{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin}
 .nav-item{display:flex;align-items:center;gap:10px;padding:12px 24px;font-size:14px;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:var(--transition);border-left:3px solid transparent;width:100%;background:none;text-align:left}
 .nav-item:hover{background:var(--primary-light);color:var(--primary-dark)}
 .nav-item.active{background:var(--primary-light);color:var(--primary);border-left-color:var(--primary);font-weight:600}
@@ -697,6 +697,115 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 
 /* Mobile bottom nav */
 .mobile-nav{display:none}
+
+/* ============ 客群跟进（v2.75） ============ */
+.cg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.cg-head .section-subtitle{margin-bottom:0;max-width:760px}
+.cg-tools{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.cg-stat{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 2px}
+.cg-stat-cell{flex:1 1 118px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:9px 14px;box-shadow:var(--shadow)}
+.cg-stat-cell .k{font-size:11.5px;color:var(--text-muted);line-height:1.5}
+.cg-stat-cell .v{font-size:20px;font-weight:800;line-height:1.3}
+.cg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(296px,1fr));gap:12px;margin-top:12px}
+.cg-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:var(--transition)}
+.cg-card:hover{box-shadow:var(--shadow-md);border-color:var(--primary)}
+.cg-card-name{font-size:15.5px;font-weight:700;line-height:1.4;word-break:break-word}
+.cg-card-sub{font-size:11.5px;color:var(--text-muted);margin:2px 0 10px}
+.cg-card-num{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cg-big{font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.cg-unit{font-size:11.5px;color:var(--text-muted)}
+.cg-delta{font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:20px;white-space:nowrap}
+.cg-delta.up{color:#047857;background:var(--success-light)}
+.cg-delta.down{color:#b91c1c;background:var(--danger-light)}
+.cg-delta.flat{color:var(--text-secondary);background:var(--bg)}
+.cg-delta.na{color:var(--text-muted);background:var(--bg);font-weight:500}
+.cg-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:var(--text-muted)}
+.cg-mini{display:block;margin-top:10px}
+.cg-fold{margin-top:18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card-bg)}
+.cg-fold>summary{cursor:pointer;padding:11px 16px;font-size:13px;font-weight:600;color:var(--text-secondary);list-style:none;display:flex;align-items:center;gap:8px}
+.cg-fold>summary::-webkit-details-marker{display:none}
+.cg-fold>summary::before{content:'▸';font-size:11px;color:var(--text-muted);transition:transform .2s}
+.cg-fold[open]>summary::before{transform:rotate(90deg)}
+.cg-fold-body{padding:0 16px 14px}
+.cg-empty{background:var(--card-bg);border:1px dashed var(--border);border-radius:var(--radius);padding:34px 20px;text-align:center;color:var(--text-secondary)}
+.cg-empty h3{font-size:16px;margin-bottom:8px;color:var(--text)}
+.cg-empty p{font-size:13px;line-height:1.85;max-width:540px;margin:0 auto 16px}
+.cg-back{border:none;background:none;color:var(--primary);font-size:13px;font-weight:600;padding:0;margin-bottom:10px;display:inline-flex;align-items:center;gap:4px}
+.cg-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cg-detail-name{font-size:20px;font-weight:800;line-height:1.3;word-break:break-word}
+.cg-detail-sub{font-size:12px;color:var(--text-muted);margin-top:3px;line-height:1.7}
+.cg-detail-acts{display:flex;gap:6px;flex-wrap:wrap}
+.cg-alert{background:var(--warning-light);border:1px solid #fde68a;border-radius:var(--radius);padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#92400e;line-height:1.9}
+.cg-alert b{color:#b45309}
+.cg-alert.ok{background:var(--success-light);border-color:#a7f3d0;color:#047857}
+.cg-alert.ok b{color:#047857}
+.cg-panel{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px}
+.cg-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cg-panel-title{font-size:13.5px;font-weight:700}
+.cg-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cg-tbl{width:100%;max-width:780px;border-collapse:collapse;font-size:13px;table-layout:fixed;min-width:520px}
+.cg-tbl th:nth-child(1),.cg-tbl td:nth-child(1){width:26%}
+.cg-tbl th:nth-child(2),.cg-tbl td:nth-child(2){width:14%}
+.cg-tbl th:nth-child(3),.cg-tbl td:nth-child(3){width:14%}
+.cg-tbl th:nth-child(4),.cg-tbl td:nth-child(4){width:14%}
+.cg-tbl th:nth-child(5),.cg-tbl td:nth-child(5){width:16%}
+.cg-tbl th:nth-child(6),.cg-tbl td:nth-child(6){width:16%}
+.cg-tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--text-muted);padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.cg-tbl td{padding:7px 8px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+.cg-tbl tr:last-child td{border-bottom:none}
+.cg-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.cg-tbl .who{font-weight:600;white-space:normal;word-break:break-word}
+.cg-tbl tr.gone td{color:var(--text-muted)}
+.cg-tbl tr.gone .who{text-decoration:line-through;font-weight:500}
+.cg-tbl tfoot td{font-weight:700;border-top:2px solid var(--border);border-bottom:none;padding-top:9px}
+.cg-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.cg-tag.new{color:#047857;background:var(--success-light)}
+.cg-tag.gone{color:#b45309;background:var(--warning-light)}
+.cg-tag.warn{color:#b91c1c;background:var(--danger-light)}
+.cg-week-list{display:flex;flex-direction:column;gap:6px}
+.cg-week-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;background:var(--bg);font-size:12.5px}
+.cg-week-row .d{font-weight:600;min-width:92px}
+.cg-week-row .s{color:var(--text-secondary);flex:1;min-width:0}
+.cg-week-row .a{display:flex;gap:4px;flex-shrink:0}
+.cg-mini-btn{border:none;background:none;color:var(--text-muted);font-size:11.5px;padding:2px 5px;border-radius:4px}
+.cg-mini-btn:hover{color:var(--primary);background:var(--primary-light)}
+.cg-mini-btn.del:hover{color:var(--danger);background:var(--danger-light)}
+.cg-mini-btn.on{color:var(--primary);background:var(--primary-light);font-weight:600}
+.cg-sort{display:inline-flex;gap:2px;border:1px solid var(--border);border-radius:6px;padding:1px}
+.cg-tag.flat{color:var(--text-muted);background:var(--bg)}
+.cg-mini rect{fill:#bae6fd;stroke:#a5f3fc;stroke-width:1}
+.cg-mini rect.on{fill:var(--primary);stroke:none}
+.cg-trend line{stroke:var(--border)}
+.cg-trend text{fill:var(--text-muted);font-size:10px}
+.cg-trend path{stroke:var(--primary);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cg-trend circle{fill:var(--card-bg);stroke:var(--primary);stroke-width:2}
+.cg-modal-tip{font-size:12.5px;color:var(--text-muted);line-height:1.75;margin-bottom:14px}
+.cg-week-top{display:flex;gap:10px;flex-wrap:wrap}
+.cg-paste{background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.cg-paste textarea{min-height:64px;background:var(--card-bg);font-size:14px}
+.cg-paste-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cg-paste-hint{font-size:11px;color:var(--text-muted);line-height:1.6}
+.cg-draft-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 8px;font-size:12.5px;color:var(--text-secondary)}
+.cg-draft-box{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;padding-right:2px}
+.cg-draft-row{display:flex;gap:8px;align-items:center}
+.cg-draft-row .nm{flex:1 1 auto;min-width:0}
+.cg-draft-row .nn{flex:0 0 112px;text-align:right}
+.cg-draft-row .rm{flex:0 0 auto;border:none;background:none;color:var(--text-muted);padding:6px 9px;border-radius:6px;font-size:16px;line-height:1}
+.cg-draft-row .rm:hover{color:var(--danger);background:var(--danger-light)}
+.cg-draft-empty{font-size:12.5px;color:var(--text-muted);padding:14px 0;text-align:center}
+.modal-actions.cg-sticky{position:sticky;bottom:-24px;margin:18px -24px -24px;padding:12px 24px;background:var(--card-bg);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;justify-content:flex-end;border-radius:0 0 var(--radius) var(--radius);z-index:5}
+.cg-sticky-hint{font-size:11.5px;color:var(--text-muted);margin-right:auto}
+@media(max-width:768px){
+  .cg-head{flex-direction:column}
+  .cg-tools{width:100%}
+  .cg-tools .btn{flex:1 1 auto}
+  .cg-grid{grid-template-columns:1fr}
+  .cg-draft-row .nn{flex:0 0 84px}
+  .cg-tbl{font-size:12px}
+  .cg-tbl th,.cg-tbl td{padding:6px 5px}
+  .modal-actions.cg-sticky{flex-wrap:wrap}
+  .cg-sticky-hint{flex:1 1 100%;margin-bottom:2px}
+}
 
 /* Responsive */
 @media(max-width:768px){
@@ -1765,6 +1874,10 @@ tr:hover .fr-fwd-acts{opacity:1}
         客户跟进
         <span class="nav-badge" id="crmBadge" style="display:none">0</span>
       </button>
+      <button class="nav-item" data-tab="custgroup" title="客群跟进：每周录一次各销售名下的客户数，本周 vs 上周自动出对比报告">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="3.2"/><path d="M2.5 20v-1.4a4.8 4.8 0 014.8-4.8h1.4a4.8 4.8 0 014.8 4.8V20"/><path d="M15.5 20v-6.5M19 20V9M22.5 20v-3.5"/></svg>
+        客群跟进
+      </button>
       <button class="nav-item" data-tab="inspect" title="两店（朗格斯 / 凡适）逐日巡检台账：未回预警 / 高潜商机 / 风险合规 / 话术质检">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.6-4.6"/><path d="M7.6 10.6l2 2 3.6-3.6"/></svg>
         店铺巡检
@@ -1799,7 +1912,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.74 · 2026-12-05</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.75 · 2026-12-11</div>
     </div>
   </aside>
 
@@ -1947,6 +2060,23 @@ tr:hover .fr-fwd-acts{opacity:1}
       <div id="crmContent"></div>
     </div>
 
+    <!-- TAB: 客群跟进（v2.75 新增模块） -->
+    <div class="tab-panel" id="tab-custgroup">
+      <div class="cg-head">
+        <div>
+          <div class="section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="3.2"/><path d="M2.5 20v-1.4a4.8 4.8 0 014.8-4.8h1.4a4.8 4.8 0 014.8 4.8V20"/><path d="M15.5 20v-6.5M19 20V9M22.5 20v-3.5"/></svg>
+            客群跟进
+          </div>
+          <p class="section-subtitle">每周录一次「这个客群里、每个销售名下有多少客户」，工具自动拿本周和上周比，直接告诉你<b>谁在涨、谁在掉、谁这周没报数</b>。多个客群各看各的；不再关注的收进折叠区，<b>数据一条不删</b>。</p>
+        </div>
+        <div class="cg-tools">
+          <button class="btn btn-primary btn-sm" onclick="cgOpenGroup('')">＋ 新建客群</button>
+        </div>
+      </div>
+      <div id="cgContent"></div>
+    </div>
+
     <!-- TAB: 店铺巡检（v2.56 新增模块） -->
     <div class="tab-panel" id="tab-inspect">
       <div class="isp-head">
@@ -2037,6 +2167,10 @@ tr:hover .fr-fwd-acts{opacity:1}
   <button class="mnav-item" data-mtab="crm">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
     客户
+  </button>
+  <button class="mnav-item" data-mtab="custgroup">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="3.2"/><path d="M2.5 20v-1.4a4.8 4.8 0 014.8-4.8h1.4a4.8 4.8 0 014.8 4.8V20"/><path d="M15.5 20v-6.5M19 20V9M22.5 20v-3.5"/></svg>
+    客群
   </button>
   <button class="mnav-item" data-mtab="inspect">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.6-4.6"/><path d="M7.6 10.6l2 2 3.6-3.6"/></svg>
@@ -2380,6 +2514,54 @@ tr:hover .fr-fwd-acts{opacity:1}
 
 <!-- v2.68：全平台统一的「内部人员」候选（货损负责业务 / 巡检责任人 / 人事经办人 共用）；v2.69 起来源只有名单一份，见 staffPool -->
 <datalist id="staffList"></datalist>
+
+<!-- ====== MODAL: 新建 / 编辑客群（客群跟进 v2.75）====== -->
+<div class="modal-overlay" id="modalCgGroup" style="display:none">
+  <div class="modal" style="width:min(560px,95vw)">
+    <h3 id="modalCgGroupTitle">新建客群</h3>
+    <p class="cg-modal-tip">客群 = 你想单独盯的一批客户，比如「朗格斯老客户」「凡适 BJJ 大货客户」。<b>可以建多个，各看各的</b>，互不影响。</p>
+    <div class="form-group"><label>客群名称 *</label><input type="text" id="cgGroupName" placeholder="如：朗格斯老客户（返单为主）"></div>
+    <div class="form-group"><label>备注（这批客户是什么来路，可留空）</label><textarea id="cgGroupNote" rows="2" placeholder="如：2025 年前下过单、今年一直没返单的那批"></textarea></div>
+    <div class="form-group">
+      <label>销售名单（一行一个，可留空；第一次录数时也会自动收进来）</label>
+      <textarea id="cgGroupStaff" rows="4" placeholder="王梦莹&#10;孟伊&#10;李雪洋"></textarea>
+    </div>
+    <div class="modal-actions cg-sticky">
+      <button class="btn btn-ghost" onclick="closeModal('modalCgGroup')">取消</button>
+      <button class="btn btn-primary" onclick="cgSaveGroup()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MODAL: 录某一周的客户数（客群跟进 v2.75）====== -->
+<div class="modal-overlay" id="modalCgWeek" style="display:none">
+  <div class="modal" style="width:min(700px,95vw)">
+    <h3 id="modalCgWeekTitle" style="margin:0">录本周客户数</h3>
+    <p class="cg-modal-tip">一行一个销售，填<b>这周他名下有多少个客户</b>。最省事：从 Excel 把「销售名 + 客户数」两列复制，粘进下面的框点「解析」，自动填成表。</p>
+    <div class="cg-week-top">
+      <div class="form-group" style="flex:0 0 170px"><label>统计日 *</label><input type="date" id="cgWeekDate"></div>
+      <div class="form-group" style="flex:1 1 200px"><label>这周的说明（可留空）</label><input type="text" id="cgWeekNote" placeholder="如：含 3 个新签的样品客户"></div>
+    </div>
+    <div class="cg-paste">
+      <label>从 Excel 粘贴（销售名 + 客户数，一行一个）</label>
+      <textarea id="cgPasteBox" rows="3" placeholder="张三&#9;42&#10;李四&#9;31"></textarea>
+      <div class="cg-paste-acts">
+        <button class="btn btn-ghost btn-sm" onclick="cgParsePaste()">解析并填入下表</button>
+        <span class="cg-paste-hint">Tab / 逗号 / 空格分隔都认；粘贴带表头也行，认不出数字的行自动跳过</span>
+      </div>
+    </div>
+    <div class="cg-draft-head">
+      <span>本周明细 · <b id="cgDraftCount">0</b> 人 · 合计 <b id="cgDraftSum">0</b> 个客户</span>
+      <button class="btn btn-ghost btn-sm" onclick="cgDraftAdd()">＋ 加一行</button>
+    </div>
+    <div id="cgDraftBox" class="cg-draft-box"></div>
+    <div class="modal-actions cg-sticky">
+      <span class="cg-sticky-hint">填完点右边「保存」才生效</span>
+      <button class="btn btn-ghost" onclick="cgCancelWeek()">取消</button>
+      <button class="btn btn-primary" onclick="cgSaveWeek()">保存</button>
+    </div>
+  </div>
+</div>
 
 <!-- ====== MODAL: 外贸运费账单 ====== -->
 <div class="modal-overlay" id="modalFreightBill" style="display:none">
@@ -2981,7 +3163,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.74';
+const APP_VERSION = 'v2.75';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -2991,6 +3173,15 @@ let claims = [];   // 货损 / 客诉登记
 let plan = [];     // 数据看板：月度销售计划 / 实际完成（项目×业务员×月份）
 let planGoals = {};     // 数据看板：手填「总计划」（月/季/年 × 项目），与个人计划分开存
 let planOrphans = [];   // 隔离区：认不出项目/月份的看板记录（只隔离不删除）
+// 客群跟进（v2.75）：一个客群 = 一批客户；每周录一次「各销售名下客户数」，本周 vs 上周自动出对比报告。
+// 只存「人数」一个口径 —— 录得越少，越能每周都录；别的数字进不了这张表。
+function cgBlank(){ return {groups:[], sel:'', seeded:false}; }
+let cg = cgBlank();
+let cgView = 'list';        // list | detail（视图状态不落库，刷新回列表）
+let cgSort = 'num';         // num 按本周人数 / diff 按增减（正的在最上、掉得多的在最上）
+let cgWeekEditId = null;    // 正在改的那一周（空 = 新增）
+let cgGroupEditId = '';     // 正在改的客群（空 = 新建）
+let cgDraftRows = [];       // 录入弹窗里的草稿行，只有点保存才落库
 // 人事管理（v2.15）：{staff:[在职员工], talent:[人才储备库], meta:{面试人员名单、评价维度}}
 let hr = {staff:[], talent:[], meta:{}};
 // 外贸运费管理（v2.16）：{bills:[运费账单], forwarders:{货代公司菜单}, sellerMap:{业务员名小写->项目}}
@@ -3076,6 +3267,11 @@ function loadData(){
   if(_isp && typeof _isp==='object' && !Array.isArray(_isp)) insp = Object.assign(ispBlank(), _isp);
   else insp = ispBlank();
   ispHeal();
+  // 客群跟进（v2.75）
+  const _cgr = rdStore('custgroup', null);
+  if(_cgr && typeof _cgr==='object' && !Array.isArray(_cgr)) cg = Object.assign(cgBlank(), _cgr);
+  else cg = cgBlank();
+  cgHeal();
   // 面料库
   const _fb = rdStore('fabric', null);
   if(_fb && typeof _fb==='object' && !Array.isArray(_fb)) fab = Object.assign(fabBlank(), _fb);
@@ -3276,6 +3472,7 @@ function saveAll(){
       localStorage.setItem(STORAGE_PREFIX+'crm',JSON.stringify(crm));
       localStorage.setItem(STORAGE_PREFIX+'fabric',JSON.stringify(fab));
       localStorage.setItem(STORAGE_PREFIX+'inspect',JSON.stringify(insp));
+      localStorage.setItem(STORAGE_PREFIX+'custgroup',JSON.stringify(cg));
     }catch(e){
       // 即使剥离附件元数据仍写不下：再退一步，连 files 也清空，保证文字记录绝不丢
       try{
@@ -3297,6 +3494,7 @@ function saveAll(){
         localStorage.setItem(STORAGE_PREFIX+'crm',JSON.stringify(crm));
         localStorage.setItem(STORAGE_PREFIX+'fabric',JSON.stringify(fab));
         localStorage.setItem(STORAGE_PREFIX+'inspect',JSON.stringify(insp));
+        localStorage.setItem(STORAGE_PREFIX+'custgroup',JSON.stringify(cg));
         showToast('⚠️ 本地空间严重不足，已保留文字但部分附件未保存，请尽快导出备份', 'warning');
       }catch(e2){ showToast('⚠️ 本地存储写入失败，请导出备份到百度盘', 'warning'); }
     }
@@ -3346,7 +3544,7 @@ function totalItems(){return tasks.length + notes.length + projects.length + das
 
 // Check if sample data exists
 function hasSampleData(){
-  return tasks.some(t=>t._sample) || notes.some(n=>n._sample) || projects.some(p=>p._sample) || dashboard.some(d=>d._sample) || plan.some(p=>p._sample) || expenses.some(e=>e._sample) || claims.some(c=>c._sample) || crmHasSample() || fabHasSample() || expProjHasSample() || ispHasSample();
+  return tasks.some(t=>t._sample) || notes.some(n=>n._sample) || projects.some(p=>p._sample) || dashboard.some(d=>d._sample) || plan.some(p=>p._sample) || expenses.some(e=>e._sample) || claims.some(c=>c._sample) || crmHasSample() || fabHasSample() || expProjHasSample() || ispHasSample() || cgHasSample();
 }
 
 // Clear sample data
@@ -3365,6 +3563,8 @@ function clearSampleData(){
   fabClearSample();
   // 店铺巡检（v2.56）：只摘 _sample 条目，真实台账一条不碰
   inspClearSampleSilent();
+  // 客群跟进（v2.75）：只摘没动过的示例客群，改过名 / 录过数的保留
+  cgClearSampleSilent();
   saveAll();
 }
 
@@ -6562,7 +6762,7 @@ async function bkFileDataUrl(fid, mem){
   return (g && g.dataUrl) ? g.dataUrl : '';
 }
 function bkSnapshotData(){
-  const data = {tasks,notes,projects,dashboard,plan,planGoals,expenses,expProjects,expHandlers,claims,hr,freight,biz,forecast:fc,crm,fabric:fab,
+  const data = {tasks,notes,projects,dashboard,plan,planGoals,expenses,expProjects,expHandlers,claims,hr,freight,biz,forecast:fc,crm,fabric:fab,custGroup:cg,
                 _app:'办公工作台', _version:APP_VERSION, exportedAt:new Date().toISOString()};
   try{
     const corrupt={};
@@ -7721,6 +7921,32 @@ function applyIncoming(data, label){
     lf.seeded = !!(lf.seeded || data.fabric.seeded);
     fab = lf; fabHeal();
   }
+  // 客群跟进（v2.75）：客群按 id 合并、周记录按「统计日」去重，只增不减；
+  // 同一天两边都有数时以本机为准（本机是用户刚录的，外来的多半是旧同步包）
+  if(data && data.custGroup && typeof data.custGroup==='object'){
+    const lc = (cg && typeof cg==='object') ? cg : cgBlank();
+    if(!Array.isArray(lc.groups)) lc.groups = [];
+    const byId = {};
+    lc.groups.forEach(g=>{ if(g && g.id) byId[g.id]=g; });
+    ((data.custGroup.groups)||[]).forEach(ig=>{
+      if(!ig || !ig.id) return;
+      const lg = byId[ig.id];
+      if(!lg){ lc.groups.push(ig); byId[ig.id]=ig; stat.newFromIncoming += ((ig.weeks||[]).length); return; }
+      if(!Array.isArray(lg.weeks)) lg.weeks = [];
+      const have = {};
+      lg.weeks.forEach(w=>{ if(w && w.date) have[w.date]=1; });
+      ((ig.weeks)||[]).forEach(iw=>{
+        if(!iw || !iw.date) return;
+        if(have[iw.date]){ stat.kept++; return; }
+        lg.weeks.push(iw); have[iw.date]=1; stat.newFromIncoming++;
+      });
+      if(!lg.note && ig.note) lg.note = ig.note;
+      if(!lg.name && ig.name) lg.name = ig.name;
+      if(lg.status!=='archived' && ig.status==='archived') lg.status='archived';
+    });
+    if(data.custGroup.seeded) lc.seeded = true;
+    cg = lc; cgHeal();
+  }
   saveAll();
   return stat;
 }
@@ -7765,12 +7991,13 @@ function asSnapshot(){
             fabFabrics:((fab&&fab.fabrics)||[]).length, fabSuppliers:((fab&&fab.suppliers)||[]).length,
             expProjects:(expProjects||[]).length,
             inspRuns:(insp&&insp.runs?insp.runs.length:0), inspTodos:(insp&&insp.todos?insp.todos.length:0),
+            cgGroups:((cg&&cg.groups)||[]).length, cgWeeks:((cg&&cg.groups)||[]).reduce((n,g)=>n+((g.weeks||[]).length),0),
             attachments:attCount},
     tasks:light(tasks), notes:light(notes), projects:light(projects),
     dashboard:dashboard, plan:plan, planGoals:planGoals, expenses:light(expenses), expProjects:expProjects, expHandlers:expHandlers, claims:light(claims), hr:hr, freight:frSyncLight(),
     biz:{orders:biz.orders, pays:biz.pays, firstPay:biz.firstPay, firstOrder:biz.firstOrder||{}, fixCountry:biz.fixCountry,
          uploads:(biz.uploads||[]).slice(-20), chats:biz.chats||null, seeded:!!biz.seeded},
-    forecast:fc, crm:crm, fabric:fab, inspect:insp
+    forecast:fc, crm:crm, fabric:fab, inspect:insp, custGroup:cg
   };
   try{
     const seen={n:0};
@@ -17809,6 +18036,7 @@ function renderCurrentTab(){
   else if(currentTab==='fabric') renderFab();
   else if(currentTab==='biz') bizEmbEnter();   // v2.49：内嵌面板懒加载 + 探活
   else if(currentTab==='inspect') renderInspect();   // v2.56：店铺巡检台账
+  else if(currentTab==='custgroup') renderCg();      // v2.75：客群跟进（周对比）
 }
 
 function refreshAll(){
@@ -20670,6 +20898,12 @@ function init(){
   // 老用户兜底：示例记录是旧版本种的（不带凭证），补一张示例凭证；只动 _sample，不碰真实记录
   expAttachSampleVouchers();
 
+  // 客群跟进（v2.75）：首次进入种 1 个示例客群（带「示例」标记，顶部「清空示例数据」可一键清）
+  if(!localStorage.getItem(STORAGE_PREFIX+'cg_seeded')){
+    localStorage.setItem(STORAGE_PREFIX+'cg_seeded','1');
+    if(cgSeedIfEmpty()) saveAll();
+  }
+
   // Auto-postpone yesterday's tasks
   autoPostpone();
   
@@ -21259,6 +21493,752 @@ function inspClearSample(){
   inspClearSampleSilent();
   saveAll(); renderInspect(); showToast('示例已清除，真实记录一条没动','info');
 }
+
+// ============================================================
+//  客群跟进（v2.75 新增模块）
+//  一个客群 = 一批客户。每周录一次「各销售名下有多少客户」，
+//  本周 vs 上周自动出对比：谁在涨、谁在掉、谁这周没报数。
+//  数据键 cg → localStorage 'custgroup'（read/write/export/import/sync 五链路已接）
+//  ⚠️ 只存「人数」一个口径。多一个口径就多一道录入工序，人就不会每周录了。
+// ============================================================
+const CG_MAX_WEEK_SHOW = 8;
+
+function cgN(v){
+  const s = String(v==null?'':v).replace(/[^\d.\-]/g,'');
+  const n = parseFloat(s);
+  if(!isFinite(n) || n < 0) return 0;
+  return Math.round(n);
+}
+function cgIsDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s||'')); }
+function cgMD(d){ const p=String(d||'').split('-'); return p.length===3 ? (p[1]+'/'+p[2]) : String(d||''); }
+function cgPctOf(d, base){
+  const b = Number(base);
+  if(!isFinite(b) || b===0) return null;
+  return d / b * 100;
+}
+function cgPctText(d, base){
+  const p = cgPctOf(d, base);
+  if(p===null) return '';
+  const r = Math.round(p*10)/10;
+  return (r>0?'+':'') + r + '%';
+}
+// 本周 = 周一 ~ 周日（跟人脑里的「这周」对齐，不按自然周日的算法）
+function cgIsThisWeek(d){
+  if(!cgIsDate(d)) return false;
+  const now = new Date(); now.setHours(0,0,0,0);
+  const mon = new Date(now); mon.setDate(mon.getDate() - ((now.getDay()+6)%7));
+  const sun = new Date(mon); sun.setDate(sun.getDate()+6);
+  const t = new Date(d+'T00:00:00');
+  return t >= mon && t <= sun;
+}
+function cgNowStr(){ return new Date().toISOString().slice(0,19).replace('T',' '); }
+function cgGroupById(gid){
+  if(!cg || !Array.isArray(cg.groups)) return null;
+  for(let i=0;i<cg.groups.length;i++){ if(cg.groups[i] && cg.groups[i].id===gid) return cg.groups[i]; }
+  return null;
+}
+function cgWeeksAsc(g){
+  const ws = (g && Array.isArray(g.weeks)) ? g.weeks.slice() : [];
+  return ws.sort((a,b)=> (a.date<b.date ? -1 : (a.date>b.date ? 1 : 0)));
+}
+function cgLatest(g){ const a=cgWeeksAsc(g); return a.length ? a[a.length-1] : null; }
+function cgSum(w){
+  if(!w || !Array.isArray(w.rows)) return 0;
+  let s=0; w.rows.forEach(r=>{ s += cgN(r && r.n); }); return s;
+}
+function cgRowMap(w){
+  const m={};
+  ((w && w.rows) || []).forEach(r=>{
+    const k = String((r && r.name) || '').trim();
+    if(!k) return;
+    m[k] = cgN(r.n);
+  });
+  return m;
+}
+// 本周 vs 上一周：以「本周出现的人」为主，补上「上周有、本周没报」的人
+function cgDiff(g, wid, sortMode){
+  const ws = cgWeeksAsc(g);
+  let cur=null, idx=-1;
+  if(wid){ for(let i=0;i<ws.length;i++){ if(ws[i].id===wid){ cur=ws[i]; idx=i; break; } } }
+  if(!cur){ cur = ws.length ? ws[ws.length-1] : null; idx = ws.length-1; }
+  const prev = idx>0 ? ws[idx-1] : null;
+  const cm = cgRowMap(cur), pm = cgRowMap(prev);
+  const names = [];
+  Object.keys(cm).forEach(k=>{ names.push(k); });
+  Object.keys(pm).forEach(k=>{ if(names.indexOf(k)<0) names.push(k); });
+  const rows = names.map(k=>{
+    const hasC = Object.prototype.hasOwnProperty.call(cm,k);
+    const hasP = Object.prototype.hasOwnProperty.call(pm,k);
+    const c = hasC ? cm[k] : null, p = hasP ? pm[k] : null;
+    const dd = (hasC && hasP) ? (c-p) : null;
+    let tag = 'flat';
+    if(!hasP) tag='new'; else if(!hasC) tag='gone'; else if(dd>0) tag='up'; else if(dd<0) tag='down';
+    return {name:k, cur:c, prev:p, d:dd, pct:(dd!==null ? cgPctOf(dd,p) : null), tag:tag};
+  });
+  const mode = sortMode || cgSort;
+  if(mode==='diff'){
+    rows.sort((a,b)=>{
+      const av = (a.tag==='gone') ? -1e9 : (a.d===null ? -1e8 : a.d);
+      const bv = (b.tag==='gone') ? -1e9 : (b.d===null ? -1e8 : b.d);
+      if(av!==bv) return bv-av;
+      return (b.cur||0)-(a.cur||0);
+    });
+  } else {
+    rows.sort((a,b)=>{
+      if(a.tag==='gone' && b.tag!=='gone') return 1;
+      if(b.tag==='gone' && a.tag!=='gone') return -1;
+      return (b.cur||0)-(a.cur||0);
+    });
+  }
+  const sumCur = cur ? cgSum(cur) : 0;
+  const sumPrev = prev ? cgSum(prev) : null;
+  return {cur:cur, prev:prev, rows:rows, sumCur:sumCur, sumPrev:sumPrev,
+          d:(sumPrev===null ? null : sumCur-sumPrev),
+          pct:(sumPrev===null ? null : cgPctOf(sumCur-sumPrev, sumPrev)),
+          gone:rows.filter(r=>r.tag==='gone').length,
+          added:rows.filter(r=>r.tag==='new').length};
+}
+function cgDeltaHtml(d, base){
+  if(d===null || d===undefined || !isFinite(Number(d))) return '<span class="cg-delta na">—</span>';
+  const v = Number(d);
+  const cls = v>0 ? 'up' : (v<0 ? 'down' : 'flat');
+  const sign = v>0 ? '+' : '';
+  const pct = (base!==null && base!==undefined && Number(base)>0) ? ' ' + cgPctText(v, base) : '';
+  return '<span class="cg-delta '+cls+'">'+sign+v+pct+'</span>';
+}
+
+// 载入后归一化：坏字段只补这一项，绝不整块重置
+function cgHeal(){
+  if(!cg || typeof cg!=='object' || Array.isArray(cg)) cg = cgBlank();
+  if(!Array.isArray(cg.groups)) cg.groups = [];
+  cg.groups = cg.groups.filter(g=>g && typeof g==='object').map(g=>{
+    const o = Object.assign({}, g);
+    o.id = o.id || ('g'+uid());
+    o.name = String(o.name||'').trim() || '未命名客群';
+    o.note = String(o.note||'');
+    o.status = (o.status==='archived') ? 'archived' : 'active';
+    o.createdAt = String(o.createdAt||'');
+    o.archivedAt = String(o.archivedAt||'');
+    const st = Array.isArray(o.staff) ? o.staff.map(s=>String(s||'').trim()).filter(Boolean) : [];
+    const stSeen = {};
+    o.staff = st.filter(n=>{ if(stSeen[n]) return false; stSeen[n]=1; return true; });
+    o.weeks = (Array.isArray(o.weeks) ? o.weeks : []).filter(w=>w && typeof w==='object').map(w=>{
+      const x = Object.assign({}, w);
+      x.id = x.id || ('w'+uid());
+      x.date = cgIsDate(x.date) ? x.date : todayStr();
+      x.note = String(x.note||'');
+      const seen = {}, rows = [];
+      (Array.isArray(x.rows) ? x.rows : []).forEach(r=>{
+        const nm = String((r && r.name) || '').trim();
+        if(!nm) return;
+        const n = cgN(r && r.n);
+        if(seen[nm]!==undefined){ rows[seen[nm]].n = n; return; }
+        seen[nm] = rows.length;
+        rows.push({name:nm, n:n});
+      });
+      x.rows = rows;
+      x._sample = !!x._sample;
+      return x;
+    });
+    // 同一天只留一条（后写的赢）
+    const dSeen = {}, wKeep = [];
+    o.weeks.sort((a,b)=> (a.date<b.date ? -1 : (a.date>b.date ? 1 : 0))).forEach(w=>{
+      if(dSeen[w.date]!==undefined) wKeep[dSeen[w.date]] = w;
+      else { dSeen[w.date] = wKeep.length; wKeep.push(w); }
+    });
+    o.weeks = wKeep;
+    o._sample = !!o._sample;
+    o._touched = !!o._touched;
+    return o;
+  });
+  const gSeen = {}, gKeep = [];
+  cg.groups.forEach(g=>{ if(gSeen[g.id]) return; gSeen[g.id]=1; gKeep.push(g); });
+  cg.groups = gKeep;
+  if(typeof cg.sel!=='string') cg.sel = '';
+  if(cg.sel && !cg.groups.some(g=>g.id===cg.sel)) cg.sel = '';
+  cg.seeded = !!cg.seeded;
+}
+function cgHasSample(){
+  try{ return (cg.groups||[]).some(g=>g._sample); }catch(e){ return false; }
+}
+function cgClearSampleSilent(){
+  // 只摘「没动过的示例客群」；用户在示例上改过名 / 录过数的（_touched）保留，绝不连带删真实数据
+  cg.groups = (cg.groups||[]).filter(g=> !(g._sample && !g._touched));
+  if(cg.sel && !cgGroupById(cg.sel)){ cg.sel=''; cgView='list'; }
+}
+function cgClearSample(){
+  cgClearSampleSilent();
+  saveAll(); renderCg();
+  showToast('示例客群已清除，真实客群一条没动','info');
+}
+function cgSeedIfEmpty(){
+  if(cg.seeded) return 0;
+  cg.seeded = true;
+  if(cg.groups.length) return 0;
+  const back = (n)=>{
+    const d = new Date(); d.setDate(d.getDate()-n*7);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  };
+  const g = {id:'g'+uid(), name:'示例 · 朗格斯老客户', note:'这是一条示例，看懂后可在顶部「清空示例数据」一键清掉',
+             status:'active', createdAt:cgNowStr(), archivedAt:'', _sample:true,
+             staff:['示例·王梦莹','示例·孟伊','示例·李雪洋','示例·陈曦'], weeks:[]};
+  g.weeks.push({id:'w'+uid(), date:back(2), note:'', _sample:true, rows:[
+    {name:'示例·王梦莹', n:38},{name:'示例·孟伊', n:31},{name:'示例·李雪洋', n:22},{name:'示例·陈曦', n:17}]});
+  g.weeks.push({id:'w'+uid(), date:back(1), note:'', _sample:true, rows:[
+    {name:'示例·王梦莹', n:36},{name:'示例·孟伊', n:34},{name:'示例·李雪洋', n:22},{name:'示例·陈曦', n:20}]});
+  g.weeks.push({id:'w'+uid(), date:back(0), note:'含 2 个新签的样品客户', _sample:true, rows:[
+    {name:'示例·王梦莹', n:41},{name:'示例·孟伊', n:29},{name:'示例·李雪洋', n:22},{name:'示例·陈曦', n:23}]});
+  cg.groups.push(g);
+  cg.sel = g.id;
+  return 1;
+}
+
+// ---------- 渲染：列表 ----------
+function renderCg(){
+  const box = document.getElementById('cgContent');
+  if(!box) return;
+  if(!cg || !Array.isArray(cg.groups)) cgHeal();
+  const g = cgGroupById(cg.sel);
+  if(cgView==='detail' && g){ box.innerHTML = cgDetailHtml(g); return; }
+  if(cgView==='detail'){ cgView='list'; }
+  box.innerHTML = cgListHtml();
+}
+function cgMiniBars(g){
+  const ws = cgWeeksAsc(g).slice(-6);
+  if(ws.length < 2) return '';
+  const vals = ws.map(w=>cgSum(w));
+  const max = Math.max.apply(null, vals.concat([1]));
+  const min = Math.min.apply(null, vals);
+  const span = (max-min) || 1;
+  const W = 520, H = 50;
+  const slot = W / ws.length;                       // 每格等宽，柱子居中摆，整条铺满不留大空白
+  const bw = Math.min(30, slot*0.62);
+  let s = '<svg class="cg-mini" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" width="100%" height="'+H+'" role="img" aria-label="最近几周客户数趋势">';
+  ws.forEach((w,i)=>{
+    // 用最小值做基线：最矮 10px、最高 44px —— 只有几周的差别也能一眼看出来（原来按 0 起算，几根柱子几乎一样高）
+    const hgt = 10 + Math.round((vals[i]-min)/span*(H-16));
+    const last = (i===ws.length-1);
+    const x = slot*i + (slot-bw)/2;
+    s += '<rect class="'+(last?'on':'')+'" x="'+Math.round(x)+'" y="'+(H-hgt)+'" width="'+Math.round(bw)+'" height="'+hgt+'" rx="2">'
+       + '<title>'+escHtml(w.date+' · '+vals[i]+' 个客户')+'</title></rect>';
+  });
+  s += '</svg>';
+  return s;
+}
+function cgCardHtml(g){
+  const d = cgDiff(g, '', 'num');
+  const w = d.cur;
+  const sub = w ? (fmtDate(w.date) + (g.note ? ' · '+escHtml(g.note) : '')) : '还没录过数';
+  return '<div class="cg-card" data-cg-open="'+escAttr(g.id)+'" role="button" tabindex="0">'
+    + '<div class="cg-card-name">'+escHtml(g.name)+'</div>'
+    + '<div class="cg-card-sub">'+sub+'</div>'
+    + '<div class="cg-card-num"><span class="cg-big">'+d.sumCur+'</span><span class="cg-unit">个客户</span>'
+    + (d.sumPrev===null ? '' : cgDeltaHtml(d.d, d.sumPrev))
+    + '</div>'
+    + cgMiniBars(g)
+    + '<div class="cg-card-foot"><span>'+((w&&w.rows)?w.rows.length:0)+' 位销售</span>'
+    + '<span>'+(d.prev ? '对比 '+fmtDate(d.prev.date) : (w ? '再录一次就能对比' : '点开录第一周'))+'</span></div>'
+    + '</div>';
+}
+function cgListHtml(){
+  const active = cg.groups.filter(g=>g.status!=='archived');
+  const arch = cg.groups.filter(g=>g.status==='archived');
+  if(!cg.groups.length){
+    return '<div class="cg-empty"><h3>还没有客群</h3>'
+      + '<p>先建一个客群（比如「朗格斯老客户」），每周把各销售名下的客户数录一次。'
+      + '录满两周，工具就能拿本周和上周比，告诉你<b>谁在涨、谁在掉、谁这周没报数</b>。</p>'
+      + '<button class="btn btn-primary" onclick="cgOpenGroup(\'\')">＋ 新建第一个客群</button></div>';
+  }
+  let done = 0;
+  active.forEach(g=>{ const w=cgLatest(g); if(w && cgIsThisWeek(w.date)) done++; });
+  let totalNow = 0, totalPrev = 0, hasPrev = false;
+  active.forEach(g=>{ const d=cgDiff(g,'','num'); totalNow += d.sumCur; if(d.sumPrev!==null){ totalPrev += d.sumPrev; hasPrev = true; } });
+
+  let h = '<div class="cg-stat">'
+    + '<div class="cg-stat-cell"><div class="k">关注中的客群</div><div class="v">'+active.length+' 个</div></div>'
+    + '<div class="cg-stat-cell"><div class="k">本周已录</div><div class="v">'+done+' / '+active.length+'</div></div>'
+    + '<div class="cg-stat-cell"><div class="k">客户总数（各群最新一周）</div><div class="v">'+totalNow+'</div></div>'
+    + (hasPrev ? '<div class="cg-stat-cell"><div class="k">比各群上一周</div><div class="v">'+cgDeltaHtml(totalNow-totalPrev, totalPrev)+'</div></div>' : '')
+    + '</div>';
+
+  if(!active.length){
+    h += '<div class="cg-empty" style="margin-top:12px"><h3>关注中的客群是空的</h3>'
+      + '<p>下面的折叠区里还有 '+arch.length+' 个已放弃关注的客群，点开可以随时恢复。</p>'
+      + '<button class="btn btn-primary" onclick="cgOpenGroup(\'\')">＋ 新建客群</button></div>';
+  } else {
+    h += '<div class="cg-grid">' + active.map(cgCardHtml).join('') + '</div>';
+  }
+
+  if(arch.length){
+    h += '<details class="cg-fold"><summary>已放弃关注（'+arch.length+'）· 数据都还在，点开可恢复</summary>'
+      + '<div class="cg-fold-body"><div class="cg-grid">' + arch.map(cgCardHtml).join('') + '</div></div></details>';
+  }
+  return h;
+}
+// ---------- 渲染：某个客群的详情（本周 vs 上周） ----------
+function cgTagHtml(r){
+  if(r.tag==='new')  return '<span class="cg-tag new">新增</span>';
+  if(r.tag==='gone') return '<span class="cg-tag gone">未报</span>';
+  if(r.tag==='up')   return '<span class="cg-tag new">↑ 上升</span>';
+  if(r.tag==='down') return '<span class="cg-tag warn">↓ 下降</span>';
+  return '<span class="cg-tag flat">持平</span>';
+}
+function cgAlertsHtml(g, d){
+  if(!d.cur) return '';
+  if(!d.prev){
+    return '<div class="cg-alert">这是<b>第一次录数</b>（'+fmtDate(d.cur.date)+'，'+d.sumCur+' 个客户）。'
+      + '下周再录一次，这里就会出现「谁涨、谁掉、谁没报」的对比。</div>';
+  }
+  const downs = d.rows.filter(r=>r.tag==='down').sort((a,b)=>a.d-b.d);
+  const ups   = d.rows.filter(r=>r.tag==='up').sort((a,b)=>b.d-a.d);
+  const gones = d.rows.filter(r=>r.tag==='gone');
+  const news  = d.rows.filter(r=>r.tag==='new');
+  const items = [];
+  if(downs.length){ const w=downs[0]; items.push('<b>'+escHtml(w.name)+'</b> 少了 '+Math.abs(w.d)+' 个'+(w.pct!==null?'（'+cgPctText(w.d,w.prev)+'）':'')+'，掉得最多'); }
+  if(ups.length){   const w=ups[0];   items.push('<b>'+escHtml(w.name)+'</b> 多了 '+w.d+' 个'+(w.pct!==null?'（'+cgPctText(w.d,w.prev)+'）':'')+'，涨得最多'); }
+  gones.forEach(r=>items.push('<b>'+escHtml(r.name)+'</b> 本周没报数（上周 '+r.prev+' 个）—— 漏报还是离职？'));
+  news.forEach(r=>items.push('<b>'+escHtml(r.name)+'</b> 本周新出现（'+r.cur+' 个）'));
+  if(!items.length) items.push('全员持平，没有变化');
+  let head='';
+  if(d.d!==null){
+    head = d.d>0 ? ('整体 <b>+'+d.d+'</b> 个（'+cgPctText(d.d,d.sumPrev)+'），在涨')
+         : d.d<0 ? ('整体 <b>'+d.d+'</b> 个（'+cgPctText(d.d,d.sumPrev)+'），在掉')
+         : '整体持平';
+    head += '。';
+  }
+  const cls = (d.d!==null && d.d<0) ? '' : ' ok';
+  return '<div class="cg-alert'+cls+'">'+head+'<br>'+items.join('<br>')+'</div>';
+}
+function cgTrendSvg(g){
+  const ws = cgWeeksAsc(g).slice(-CG_MAX_WEEK_SHOW);
+  if(ws.length < 2) return '';
+  const vals = ws.map(w=>cgSum(w));
+  const max = Math.max.apply(null, vals);
+  const min = Math.min.apply(null, vals);
+  const span = (max-min) || 1;
+  const W=680, H=150, PL=42, PR=14, PT=16, PB=26;
+  const iw=W-PL-PR, ih=H-PT-PB;
+  const yOf = v => PT + ih - (v-min)/span*ih;
+  const xOf = i => PL + (ws.length<=1 ? iw/2 : iw*i/(ws.length-1));
+  const pts = vals.map((v,i)=>[xOf(i), yOf(v)]);
+  let s = '<svg class="cg-trend" viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="最近几周客户数趋势">';
+  [0,0.5,1].forEach(t=>{
+    const y = Math.round(PT + ih*t);
+    s += '<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke-dasharray="3 3"/>';
+    s += '<text x="'+(PL-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(max - span*t)+'</text>';
+  });
+  s += '<path d="'+pts.map((p,i)=>(i?'L':'M')+Math.round(p[0])+' '+Math.round(p[1])).join(' ')+'" fill="none"/>';
+  pts.forEach((p,i)=>{
+    s += '<circle cx="'+Math.round(p[0])+'" cy="'+Math.round(p[1])+'" r="3.5"><title>'+escHtml(ws[i].date+' · '+vals[i]+' 个客户')+'</title></circle>';
+  });
+  ws.forEach((w,i)=>{
+    s += '<text x="'+Math.round(pts[i][0])+'" y="'+(H-8)+'" text-anchor="middle">'+cgMD(w.date)+'</text>';
+  });
+  s += '</svg>';
+  return s;
+}
+function cgDetailHtml(g){
+  const d = cgDiff(g, '');
+  const arch = (g.status==='archived');
+  let h = '<button class="cg-back" onclick="cgBack()">‹ 返回客群列表</button>';
+  h += '<div class="cg-detail-head"><div>'
+     + '<div class="cg-detail-name">'+escHtml(g.name)+'</div>'
+     + '<div class="cg-detail-sub">'+(arch ? ('已放弃关注'+(g.archivedAt? ' · '+escHtml(g.archivedAt):'')) : '关注中')
+     + (g.note ? ' · '+escHtml(g.note) : '')+'</div></div>'
+     + '<div class="cg-detail-acts">'
+     + '<button class="btn btn-primary btn-sm" onclick="cgOpenWeek(\'\')">＋ 录这一周</button>'
+     + '<button class="btn btn-ghost btn-sm" onclick="cgCopyReport()">复制对比报告</button>'
+     + '<button class="btn btn-ghost btn-sm" onclick="cgExportCsv()">导出 CSV</button>'
+     + '<button class="btn btn-ghost btn-sm" onclick="cgOpenGroup()">改名 / 改备注</button>'
+     + (arch ? '<button class="btn btn-ghost btn-sm" onclick="cgUnarchive()">恢复关注</button>'
+             : '<button class="btn btn-ghost btn-sm" onclick="cgArchive()">放弃关注</button>')
+     + '</div></div>';
+
+  h += '<div class="cg-stat">'
+     + '<div class="cg-stat-cell"><div class="k">本周合计'+(d.cur? '（'+fmtDate(d.cur.date)+'）':'')+'</div><div class="v">'+d.sumCur+'</div></div>'
+     + '<div class="cg-stat-cell"><div class="k">上周合计'+(d.prev? '（'+fmtDate(d.prev.date)+'）':'')+'</div><div class="v">'+(d.sumPrev===null?'—':d.sumPrev)+'</div></div>'
+     + '<div class="cg-stat-cell"><div class="k">增减</div><div class="v">'+cgDeltaHtml(d.d, d.sumPrev)+'</div></div>'
+     + '<div class="cg-stat-cell"><div class="k">销售人数</div><div class="v">'+((d.cur&&d.cur.rows)?d.cur.rows.length:0)+'</div></div>'
+     + '</div>';
+
+  if(!d.cur){
+    h += '<div class="cg-empty" style="margin-top:12px"><h3>这个客群还没录过数</h3>'
+       + '<p>点上面「＋ 录这一周」，把每个销售名下的客户数填进去（可以从 Excel 粘两列）。录满两周就能看对比。</p>'
+       + '<button class="btn btn-primary" onclick="cgOpenWeek(\'\')">＋ 录第一周</button></div>';
+    return h;
+  }
+
+  h += cgAlertsHtml(g, d);
+
+  h += '<div class="cg-panel"><div class="cg-panel-head">'
+     + '<span class="cg-panel-title">本周 vs 上周 · 逐人对比</span>'
+     + '<span class="cg-sort"><button class="cg-mini-btn'+(cgSort==='num'?' on':'')+'" onclick="cgSetSort(\'num\')">按人数</button>'
+     + '<button class="cg-mini-btn'+(cgSort==='diff'?' on':'')+'" onclick="cgSetSort(\'diff\')">按增减</button></span>'
+     + '</div><div class="cg-tbl-wrap"><table class="cg-tbl"><thead><tr>'
+     + '<th>销售</th><th class="num">上周</th><th class="num">本周</th><th class="num">增减</th><th class="num">变化</th><th>状态</th>'
+     + '</tr></thead><tbody>';
+  d.rows.forEach(r=>{
+    h += '<tr'+(r.tag==='gone'?' class="gone"':'')+'>'
+      + '<td class="who">'+escHtml(r.name)+'</td>'
+      + '<td class="num">'+(r.prev===null?'—':r.prev)+'</td>'
+      + '<td class="num">'+(r.cur===null?'—':r.cur)+'</td>'
+      + '<td class="num">'+(r.d===null?'—':(r.d>0?'+'+r.d:r.d))+'</td>'
+      + '<td class="num">'+(r.pct===null?'—':cgPctText(r.d, r.prev))+'</td>'
+      + '<td>'+cgTagHtml(r)+'</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td>合计</td>'
+     + '<td class="num">'+(d.sumPrev===null?'—':d.sumPrev)+'</td>'
+     + '<td class="num">'+d.sumCur+'</td>'
+     + '<td class="num">'+(d.d===null?'—':(d.d>0?'+'+d.d:d.d))+'</td>'
+     + '<td class="num">'+(d.pct===null?'—':cgPctText(d.d, d.sumPrev))+'</td><td></td>'
+     + '</tr></tfoot></table></div></div>';
+
+  const trend = cgTrendSvg(g);
+  if(trend){
+    h += '<div class="cg-panel"><div class="cg-panel-head"><span class="cg-panel-title">最近 '+Math.min(CG_MAX_WEEK_SHOW, cgWeeksAsc(g).length)+' 周趋势</span>'
+       + '<span style="font-size:11.5px;color:var(--text-muted)">悬停看点值</span></div>'+trend+'</div>';
+  }
+
+  const wsAll = cgWeeksAsc(g).slice().reverse();
+  h += '<div class="cg-panel"><div class="cg-panel-head"><span class="cg-panel-title">历史记录（'+wsAll.length+' 周）</span>'
+     + '<button class="btn btn-ghost btn-sm" onclick="cgOpenWeek(\'\')">＋ 补录 / 修改</button></div><div class="cg-week-list">';
+  wsAll.forEach((w,i)=>{
+    const prev = wsAll[i+1];
+    const dd = prev ? (cgSum(w)-cgSum(prev)) : null;
+    h += '<div class="cg-week-row"><span class="d">'+w.date+'</span>'
+      + '<span class="s">'+cgSum(w)+' 个客户 · '+((w.rows||[]).length)+' 人'
+      + (w.note ? ' · '+escHtml(w.note) : '')
+      + (dd!==null ? ' · 比上周 '+(dd>0?'<b style="color:#047857">+'+dd+'</b>':(dd<0?'<b style="color:#b91c1c">'+dd+'</b>':'持平')) : '')
+      + '</span>'
+      + '<span class="a"><button class="cg-mini-btn" data-cg-week="'+escAttr(w.id)+'">改</button>'
+      + '<button class="cg-mini-btn del" data-cg-delweek="'+escAttr(w.id)+'">删</button></span></div>';
+  });
+  h += '</div></div>';
+  return h;
+}
+
+// ---------- 视图切换 ----------
+function cgOpenDetail(gid){
+  const g = cgGroupById(gid);
+  if(!g) return;
+  cg.sel = gid; cgView = 'detail';
+  renderCg();
+  try{ const mc=document.querySelector('.main-content'); if(mc) mc.scrollTop=0; }catch(e){}
+}
+function cgBack(){ cgView='list'; renderCg(); }
+function cgSetSort(s){ cgSort = (s==='diff' ? 'diff' : 'num'); renderCg(); }
+
+// ---------- 客群：新建 / 编辑 / 放弃关注 ----------
+function cgOpenGroup(gid){
+  // 不传参数 = 改当前选中的那个；传空串 = 新建
+  const g = (gid===undefined) ? cgGroupById(cg.sel) : null;
+  cgGroupEditId = g ? g.id : '';
+  document.getElementById('modalCgGroupTitle').textContent = g ? '编辑客群' : '新建客群';
+  document.getElementById('cgGroupName').value = g ? g.name : '';
+  document.getElementById('cgGroupNote').value = g ? (g.note||'') : '';
+  let staff = '';
+  if(g){
+    const w = cgLatest(g), names = [];
+    (g.staff||[]).forEach(n=>{ if(n && names.indexOf(n)<0) names.push(n); });
+    if(w) (w.rows||[]).forEach(r=>{ if(r.name && names.indexOf(r.name)<0) names.push(r.name); });
+    staff = names.join('\n');
+  }
+  document.getElementById('cgGroupStaff').value = staff;
+  document.getElementById('modalCgGroup').style.display = 'flex';
+  setTimeout(()=>{ try{ document.getElementById('cgGroupName').focus(); }catch(e){} }, 60);
+}
+function cgSaveGroup(){
+  const name = String(document.getElementById('cgGroupName').value||'').trim();
+  if(!name){ showToast('客群名称不能空着'); return; }
+  const note = String(document.getElementById('cgGroupNote').value||'').trim();
+  const staff = String(document.getElementById('cgGroupStaff').value||'')
+    .split(/[\n,，;；]/).map(s=>s.trim()).filter(Boolean);
+  let g = cgGroupEditId ? cgGroupById(cgGroupEditId) : null;
+  if(g){
+    g.name = name; g.note = note; g.staff = staff; g._touched = true;
+  } else {
+    if((cg.groups||[]).some(x=>x.name===name)){ showToast('已经有同名客群了，换个名字'); return; }
+    g = {id:'g'+uid(), name:name, note:note, status:'active', createdAt:cgNowStr(), archivedAt:'',
+         staff:staff, weeks:[], _sample:false, _touched:false};
+    cg.groups.push(g);
+    cg.sel = g.id; cgView = 'detail';
+  }
+  cgHeal(); saveAll(); closeModal('modalCgGroup'); renderCg();
+  showToast('✓ 客群「'+name+'」已保存','info');
+}
+function cgArchive(gid){
+  const g = cgGroupById(gid===undefined ? cg.sel : gid);
+  if(!g) return;
+  showConfirm('放弃关注「'+g.name+'」？\n\n它会收进下面的折叠区，数据一条不删，随时可以恢复关注。', function(){
+    g.status = 'archived'; g.archivedAt = cgNowStr(); g._touched = true;
+    if(cg.sel === g.id){ cg.sel=''; cgView='list'; }
+    saveAll(); renderCg();
+    showToast('已收进折叠区，数据都还在','info');
+  });
+}
+function cgUnarchive(gid){
+  const g = cgGroupById(gid===undefined ? cg.sel : gid);
+  if(!g) return;
+  g.status = 'active'; g.archivedAt = ''; g._touched = true;
+  saveAll(); renderCg();
+  showToast('已恢复关注','info');
+}
+
+// ---------- 录某一周 ----------
+function cgOpenWeek(wid){
+  const g = cgGroupById(cg.sel);
+  if(!g){ showToast('先在列表里点开一个客群'); return; }
+  const w = wid ? (g.weeks||[]).filter(x=>x.id===wid)[0] : null;
+  cgWeekEditId = w ? w.id : '';
+  document.getElementById('modalCgWeekTitle').textContent = w ? ('改 '+w.date+' 这一周') : ('录「'+g.name+'」的客户数');
+  document.getElementById('cgWeekDate').value = w ? w.date : todayStr();
+  document.getElementById('cgWeekNote').value = w ? (w.note||'') : '';
+  document.getElementById('cgPasteBox').value = '';
+  let rows = [];
+  if(w){
+    rows = (w.rows||[]).map(r=>({name:r.name, n:String(r.n)}));
+  } else {
+    // 新人：名单 + 上周的人都先摆出来，数量留空（空着不算数，绝不预填 0）
+    const p = cgLatest(g), names = [];
+    (g.staff||[]).forEach(n=>{ if(n && names.indexOf(n)<0) names.push(n); });
+    if(p) (p.rows||[]).forEach(r=>{ if(r.name && names.indexOf(r.name)<0) names.push(r.name); });
+    rows = names.map(n=>({name:n, n:''}));
+  }
+  cgDraftRows = rows;
+  cgDraftRender();
+  document.getElementById('modalCgWeek').style.display = 'flex';
+}
+function cgDraftRender(){
+  const box = document.getElementById('cgDraftBox');
+  if(!box) return;
+  if(!cgDraftRows.length){
+    box.innerHTML = '<div class="cg-draft-empty">还没有行 —— 点右上「＋ 加一行」，或把 Excel 两列粘到上面点「解析」</div>';
+  } else {
+    box.innerHTML = cgDraftRows.map((r,i)=>
+      '<div class="cg-draft-row">'
+      + '<input class="nm" type="text" value="'+escAttr(r.name||'')+'" placeholder="销售名" autocomplete="off" data-cg-row="'+i+'" data-cg-f="name">'
+      + '<input class="nn" type="number" min="0" step="1" value="'+escAttr(r.n===undefined||r.n===null?'':r.n)+'" placeholder="客户数" data-cg-row="'+i+'" data-cg-f="n">'
+      + '<button class="rm" type="button" title="删掉这一行" data-cg-rm="'+i+'">×</button>'
+      + '</div>'
+    ).join('');
+  }
+  cgDraftStat();
+}
+function cgDraftStat(){
+  let n=0, sum=0;
+  cgDraftRows.forEach(r=>{
+    if(String((r&&r.name)||'').trim() && r.n!=='' && r.n!==null && r.n!==undefined){ n++; sum += cgN(r.n); }
+  });
+  const c=document.getElementById('cgDraftCount'), s=document.getElementById('cgDraftSum');
+  if(c) c.textContent = n;
+  if(s) s.textContent = sum;
+}
+function cgDraftAdd(){
+  cgDraftRows.push({name:'', n:''});
+  cgDraftRender();
+  setTimeout(()=>{
+    try{
+      const box=document.getElementById('cgDraftBox');
+      const ins=box ? box.querySelectorAll('input.nm') : [];
+      if(ins.length) ins[ins.length-1].focus();
+    }catch(e){}
+  }, 40);
+}
+// 一行文本 → {name, n}；认不出返回 null（表头、空行、纯文字都归到这一类）
+function cgParseLine(line){
+  let s = String(line==null?'':line).replace(/\u3000/g,' ').trim();
+  if(!s) return null;
+  s = s.replace(/^\d+\s*[.、)）]\s*/,'');           // 去掉行首序号「1. 」「1、」
+  let parts = s.split(/[\t,，;；|]+/).map(x=>x.trim()).filter(x=>x!=='');
+  if(parts.length < 2) parts = s.split(/\s+/).filter(x=>x!=='');
+  if(parts.length < 2) return null;
+  let ni = -1;
+  for(let i=parts.length-1;i>=0;i--){
+    const cell = parts[i].replace(/,/g,'');
+    if(/^[¥$€]?\d+(\.\d+)?$/.test(cell)){ ni=i; break; }
+  }
+  if(ni < 1) return null;                           // 数字在最前面 = 认不出是谁
+  const name = parts.slice(0, ni).join(' ').trim();
+  if(!name) return null;
+  return {name:name, n:cgN(parts[ni].replace(/[^\d.]/g,''))};
+}
+function cgParsePaste(){
+  const raw = String(document.getElementById('cgPasteBox').value||'');
+  if(!raw.trim()){ showToast('先把两列粘到框里'); return; }
+  const out = [];
+  let skip = 0;
+  raw.split(/\r?\n/).forEach(line=>{
+    const p = cgParseLine(line);
+    if(!p){ if(String(line).trim()) skip++; return; }
+    const hit = out.filter(x=>x.name===p.name)[0];
+    if(hit) hit.n = p.n; else out.push(p);
+  });
+  if(!out.length){ showToast('一行都没认出来 —— 每行要带一个数字，比如「张三 42」'); return; }
+  cgDraftRows = out.map(x=>({name:x.name, n:String(x.n)}));
+  cgDraftRender();
+  showToast('✓ 认出 '+out.length+' 人'+(skip? '，跳过 '+skip+' 行（没数字的表头/空行）':''), 'info');
+}
+function cgSaveWeek(){
+  const g = cgGroupById(cg.sel);
+  if(!g){ showToast('没选中客群，先返回列表点开一个'); return; }
+  const date = String(document.getElementById('cgWeekDate').value||'');
+  if(!cgIsDate(date)){ showToast('统计日没填（点输入框右边选一个）'); return; }
+  const note = String(document.getElementById('cgWeekNote').value||'').trim();
+  const rows = [], seen = {};
+  cgDraftRows.forEach(r=>{
+    const nm = String((r&&r.name)||'').trim();
+    if(!nm) return;
+    if(r.n==='' || r.n===null || r.n===undefined) return;   // 空着 = 没填，绝不记成 0
+    const n = cgN(r.n);
+    if(seen[nm]!==undefined){ rows[seen[nm]].n = n; return; }
+    seen[nm] = rows.length;
+    rows.push({name:nm, n:n});
+  });
+  if(!rows.length){ showToast('一个人都没填数 —— 至少要填一个人的客户数'); return; }
+  const dup = (g.weeks||[]).filter(w=>w.date===date && w.id!==cgWeekEditId)[0];
+  if(dup){
+    showConfirm(date+' 这天已经录过了（合计 '+cgSum(dup)+' 个客户）。\n\n要用这次填的覆盖掉那一次吗？', function(){
+      cgWriteWeek(g, date, note, rows, dup);
+    });
+    return;
+  }
+  const cur = cgWeekEditId ? (g.weeks||[]).filter(w=>w.id===cgWeekEditId)[0] : null;
+  cgWriteWeek(g, date, note, rows, cur);
+}
+function cgWriteWeek(g, date, note, rows, target){
+  if(target){ target.date=date; target.note=note; target.rows=rows; target._sample=false; }
+  else { g.weeks.push({id:'w'+uid(), date:date, note:note, rows:rows, _sample:false}); }
+  if(!Array.isArray(g.staff)) g.staff = [];
+  rows.forEach(r=>{ if(g.staff.indexOf(r.name)<0) g.staff.push(r.name); });   // 手打的名字自动进名单
+  g._touched = true;
+  cgHeal(); saveAll();
+  cgWeekEditId = null; cgDraftRows = [];
+  closeModal('modalCgWeek');
+  renderCg();
+  const total = rows.reduce((s,r)=>s+r.n, 0);
+  showToast('✓ 已保存 '+date+'：'+rows.length+' 人、合计 '+total+' 个客户','info');
+}
+function cgCancelWeek(){ cgWeekEditId=null; cgDraftRows=[]; closeModal('modalCgWeek'); }
+function cgDelWeek(wid){
+  const g = cgGroupById(cg.sel); if(!g) return;
+  const w = (g.weeks||[]).filter(x=>x.id===wid)[0]; if(!w) return;
+  showConfirm('删掉 '+w.date+' 这一周（'+cgSum(w)+' 个客户）？\n\n删了就没了。只有两周数据时删掉一条，对比也就没了。', function(){
+    g.weeks = (g.weeks||[]).filter(x=>x.id!==wid);
+    g._touched = true;
+    saveAll(); renderCg();
+    showToast('已删掉 '+w.date+' 那一周','info');
+  });
+}
+
+// ---------- 对比报告：纯文本 / CSV ----------
+function cgReportText(g, wid){
+  const d = cgDiff(g, wid||'', 'num');
+  const L = [];
+  L.push('【客群周报 · '+g.name+'】');
+  if(!d.cur){ L.push('（还没录过数）'); return L.join('\n'); }
+  L.push('统计日 '+d.cur.date+(d.prev ? '，对比 '+d.prev.date : '（还没有上一周，先录两周才能比）'));
+  L.push('');
+  if(d.sumPrev===null){
+    L.push('合计 '+d.sumCur+' 个客户');
+  } else {
+    const dd = d.sumCur - d.sumPrev;
+    L.push('合计 '+d.sumCur+' 个客户，上周 '+d.sumPrev+' 个，'
+      + (dd>0 ? '增加 '+dd : (dd<0 ? '减少 '+Math.abs(dd) : '持平'))
+      + (d.pct!==null ? '（'+cgPctText(dd, d.sumPrev)+'）' : ''));
+  }
+  L.push('');
+  L.push('按人看：');
+  d.rows.forEach(r=>{
+    if(r.tag==='new'){ L.push('· '+r.name+'  新增 '+r.cur+' 个'); return; }
+    if(r.tag==='gone'){ L.push('· '+r.name+'  —（上周 '+r.prev+' 个，本周没报数）'); return; }
+    const dd = r.d;
+    L.push('· '+r.name+'  '+r.prev+' → '+r.cur+'  '
+      + (dd>0 ? '+'+dd : (dd<0 ? String(dd) : '持平'))
+      + (r.pct!==null ? '（'+cgPctText(dd, r.prev)+'）' : ''));
+  });
+  const watch = [];
+  const worst = d.rows.filter(r=>r.tag==='down').sort((a,b)=>a.d-b.d)[0];
+  if(worst) watch.push(worst.name+' 少了 '+Math.abs(worst.d)+' 个客户'
+    + (worst.pct!==null ? '（'+cgPctText(worst.d, worst.prev)+'）' : '') + '，问一句是不是客户转给别人了');
+  d.rows.filter(r=>r.tag==='gone').forEach(r=>watch.push(r.name+' 本周没报数（上周 '+r.prev+' 个）—— 漏报还是离职？'));
+  if(!watch.length && d.d>0) watch.push('整体在涨，没有掉的人');
+  if(watch.length){ L.push(''); L.push('要盯的：'); watch.forEach(w=>L.push('· '+w)); }
+  L.push('');
+  L.push('—— 办公工作台 · 客群跟进');
+  return L.join('\n');
+}
+function cgCopyText(txt, done){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>cgCopyFallback(txt, done));
+  } else cgCopyFallback(txt, done);
+}
+function cgCopyFallback(txt, done){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.top='0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  ta.remove();
+  if(ok) done(); else showToast('复制失败，请手动选中复制');
+}
+function cgCopyReport(){
+  const g = cgGroupById(cg.sel);
+  if(!g){ showToast('先在列表里点开一个客群'); return; }
+  cgCopyText(cgReportText(g, ''), function(){ showToast('✓ 对比报告已复制，可以直接粘到群里','info'); });
+}
+function cgExportCsv(){
+  const g = cgGroupById(cg.sel);
+  if(!g){ showToast('先在列表里点开一个客群'); return; }
+  const d = cgDiff(g, '', 'num');
+  if(!d.cur){ showToast('这个客群还没录过数'); return; }
+  const rows = [['销售','上周','本周','增减','变化率','状态']];
+  d.rows.forEach(r=>{
+    rows.push([r.name, (r.prev===null?'':r.prev), (r.cur===null?'':r.cur), (r.d===null?'':r.d),
+      (r.pct===null?'':(Math.round(r.pct*10)/10)+'%'),
+      (r.tag==='new'?'新增':r.tag==='gone'?'未报':r.tag==='up'?'上升':r.tag==='down'?'下降':'持平')]);
+  });
+  rows.push(['合计', (d.sumPrev===null?'':d.sumPrev), d.sumCur, (d.d===null?'':d.d),
+    (d.pct===null?'':(Math.round(d.pct*10)/10)+'%'), '']);
+  const safe = String(g.name).replace(/[\\/:*?"<>|]/g,'_');
+  fabCsv(rows, '客群跟进_'+safe+'_'+d.cur.date+'.csv');
+  showToast('✓ 已导出 '+g.name+' 的对比表','info');
+}
+
+// ---------- 事件委托（卡片 / 删行 / 改周 / 删周）----------
+document.addEventListener('click', function(e){
+  const t = e.target;
+  if(!t || !t.closest) return;
+  const open = t.closest('[data-cg-open]');
+  if(open){ cgOpenDetail(open.getAttribute('data-cg-open')); return; }
+  const rm = t.closest('[data-cg-rm]');
+  if(rm){
+    const i = Number(rm.getAttribute('data-cg-rm'));
+    if(isFinite(i) && cgDraftRows[i]!==undefined){ cgDraftRows.splice(i,1); cgDraftRender(); }
+    return;
+  }
+  const ew = t.closest('[data-cg-week]');
+  if(ew){ cgOpenWeek(ew.getAttribute('data-cg-week')); return; }
+  const dw = t.closest('[data-cg-delweek]');
+  if(dw){ cgDelWeek(dw.getAttribute('data-cg-delweek')); }
+});
+document.addEventListener('input', function(e){
+  const t = e.target;
+  if(!t || !t.getAttribute) return;
+  const idx = t.getAttribute('data-cg-row');
+  if(idx===null || idx===undefined) return;
+  const f = t.getAttribute('data-cg-f');
+  const i = Number(idx);
+  if(!cgDraftRows[i]) return;
+  cgDraftRows[i][f] = t.value;
+  cgDraftStat();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const t = e.target;
+  if(!t || !t.getAttribute) return;
+  const k = t.getAttribute('data-cg-open');
+  if(k){ e.preventDefault(); cgOpenDetail(k); }
+});
 
 init();
 </script>
