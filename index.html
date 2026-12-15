@@ -806,6 +806,8 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 .cg-draft-row .nn{flex:0 0 112px;text-align:right}
 .cg-draft-row .rm{flex:0 0 auto;border:none;background:none;color:var(--text-muted);padding:6px 9px;border-radius:6px;font-size:16px;line-height:1}
 .cg-draft-row .rm:hover{color:var(--danger);background:var(--danger-light)}
+.cg-draft-row.is-tot .nm,.cg-draft-row.is-tot .nn{color:var(--text-muted);background:var(--bg)}
+.cg-tot-tag{flex:0 0 auto;font-size:11px;font-weight:700;color:#b45309;background:var(--warning-light);border:1px solid #fde68a;border-radius:5px;padding:1px 6px;white-space:nowrap}
 .cg-draft-empty{font-size:12.5px;color:var(--text-muted);padding:14px 0;text-align:center}
 .modal-actions.cg-sticky{position:sticky;bottom:-24px;margin:18px -24px -24px;padding:12px 24px;background:var(--card-bg);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;justify-content:flex-end;border-radius:0 0 var(--radius) var(--radius);z-index:5}
 .cg-sticky-hint{font-size:11.5px;color:var(--text-muted);margin-right:auto}
@@ -818,6 +820,7 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
   .cg-drop-sub{display:none}                    /* 手机上省纵向空间，主标题已说清怎么用 */
   .cg-drop-btn{display:none}                    /* 整块都能点，不用再摆一个按钮 */
   .cg-draft-row .nn{flex:0 0 84px}
+  .cg-tot-tag{padding:1px 4px;font-size:10px}
   .cg-tbl{font-size:12px}
   .cg-tbl th,.cg-tbl td{padding:6px 5px}
   .modal-actions.cg-sticky{flex-wrap:wrap}
@@ -1929,7 +1932,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.76 · 2026-12-11</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.77 · 2026-12-15</div>
     </div>
   </aside>
 
@@ -3193,7 +3196,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.76';
+const APP_VERSION = 'v2.77';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -21540,6 +21543,48 @@ function cgN(v){
   if(!isFinite(n) || n < 0) return 0;
   return Math.round(n);
 }
+// v2.77 同一个人判定用的归一化 key：不看大小写、空格、@ # * 之类修饰符号（Nancy / nancy / Nancy @ 是同一个人）
+function cgNameKey(name){
+  let s = String(name==null?'':name);
+  try{ s = s.normalize('NFKC'); }catch(e){}
+  s = s.toLowerCase().replace(/[\s\u3000]+/g,'');
+  s = s.replace(/[@#*★☆·・_\-—–~～!！。,.，、:：;；\u0027\u0022()（）\[\]【】]/g,'');
+  return s;
+}
+// v2.77 名字像不像合计行（合计 / 总计 / 小计 / 汇总 / 总人数 / total）
+function cgIsTotalName(name){
+  const s = String(name||'').replace(/[\s\u3000]+/g,'').toLowerCase();
+  if(!s) return false;
+  return /合计|总计|小计|汇总|共计|总人数|总数|total|subtotal/.test(s);
+}
+// v2.77 名字「不像人名」—— 截图 OCR 把「合计」认歪时，名字会变得很长 / 空格很多 / 带横线之类
+// 只对这样的行做「数值像合计」的兜底判定，避免把「甲 10 / 乙 20 / 丙 30」这种巧合当成合计行误删
+function cgLooseName(nm){
+  const s = String(nm||'').replace(/\s+/g,' ').trim();
+  const compact = s.replace(/\s/g,'');
+  if(compact.length >= 8) return true;
+  if((s.match(/\s/g)||[]).length >= 2) return true;
+  if(/^[\-—–_=*·]/.test(s)) return true;
+  return false;
+}
+// v2.77 数值像「合计行」：某个数正好等于其余有值行之和，且它站在有值行的最前或最后（有值行 ≥ 3 才判）
+// 用来兜住「名字认不出来」的合计行（比如 OCR 把「合计」认成「没有邮箱和WhatsApp的客户」）
+function cgValueTotalIdx(rows){
+  const out = {}, idxs = [];
+  (rows||[]).forEach((r,i)=>{
+    const v = r && r.n;
+    if(v!=='' && v!==null && v!==undefined && isFinite(Number(v))) idxs.push(i);
+  });
+  if(idxs.length < 3) return out;
+  const val = i=>Number(rows[i].n);
+  [idxs[0], idxs[idxs.length-1]].forEach(i=>{
+    if(out[i] !== undefined) return;
+    if(!cgLooseName(rows[i].name)) return;          // 名字像正常人名 → 不猜
+    const os = idxs.reduce((s,j)=> j===i ? s : s+val(j), 0);
+    if(os > 0 && val(i) === os) out[i] = 1;
+  });
+  return out;
+}
 function cgIsDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s||'')); }
 function cgMD(d){ const p=String(d||'').split('-'); return p.length===3 ? (p[1]+'/'+p[2]) : String(d||''); }
 function cgPctOf(d, base){
@@ -21575,14 +21620,21 @@ function cgWeeksAsc(g){
 function cgLatest(g){ const a=cgWeeksAsc(g); return a.length ? a[a.length-1] : null; }
 function cgSum(w){
   if(!w || !Array.isArray(w.rows)) return 0;
-  let s=0; w.rows.forEach(r=>{ s += cgN(r && r.n); }); return s;
+  // v2.77 走 cgRowMap：合计行不算、同名不同写法（Nancy / Nancy@）只算一次 —— 合计绝不会比逐人相加多
+  const m = cgRowMap(w);
+  let s=0; Object.keys(m).forEach(k=>{ s += m[k].n; });
+  return s;
 }
+// v2.77 按「同一个人」归一化后取数：同一周里写法不同的同名（Nancy / Nancy@）只认最后出现的那条
 function cgRowMap(w){
   const m={};
   ((w && w.rows) || []).forEach(r=>{
-    const k = String((r && r.name) || '').trim();
+    const nm = String((r && r.name) || '').trim();
+    if(!nm) return;
+    if(cgIsTotalName(nm)) return;
+    const k = cgNameKey(nm) || nm;
     if(!k) return;
-    m[k] = cgN(r.n);
+    m[k] = {n: cgN(r.n), name: nm};
   });
   return m;
 }
@@ -21600,11 +21652,13 @@ function cgDiff(g, wid, sortMode){
   const rows = names.map(k=>{
     const hasC = Object.prototype.hasOwnProperty.call(cm,k);
     const hasP = Object.prototype.hasOwnProperty.call(pm,k);
-    const c = hasC ? cm[k] : null, p = hasP ? pm[k] : null;
+    const c = hasC ? cm[k].n : null, p = hasP ? pm[k].n : null;
     const dd = (hasC && hasP) ? (c-p) : null;
     let tag = 'flat';
     if(!hasP) tag='new'; else if(!hasC) tag='gone'; else if(dd>0) tag='up'; else if(dd<0) tag='down';
-    return {name:k, cur:c, prev:p, d:dd, pct:(dd!==null ? cgPctOf(dd,p) : null), tag:tag};
+    // 显示名：本周有就用本周的写法（更新），否则用上周的
+    const nm = hasC ? cm[k].name : pm[k].name;
+    return {name:nm, cur:c, prev:p, d:dd, pct:(dd!==null ? cgPctOf(dd,p) : null), tag:tag};
   });
   const mode = sortMode || cgSort;
   if(mode==='diff'){
@@ -21652,25 +21706,30 @@ function cgHeal(){
     o.archivedAt = String(o.archivedAt||'');
     const st = Array.isArray(o.staff) ? o.staff.map(s=>String(s||'').trim()).filter(Boolean) : [];
     const stSeen = {};
-    o.staff = st.filter(n=>{ if(stSeen[n]) return false; stSeen[n]=1; return true; });
+    o.staff = st.filter(n=>{ const k = cgNameKey(n) || n; if(!k || stSeen[k]) return false; stSeen[k]=1; return true; });
     o.weeks = (Array.isArray(o.weeks) ? o.weeks : []).filter(w=>w && typeof w==='object').map(w=>{
       const x = Object.assign({}, w);
       x.id = x.id || ('w'+uid());
       x.date = cgIsDate(x.date) ? x.date : todayStr();
       x.note = String(x.note||'');
+      const src = Array.isArray(x.rows) ? x.rows : [];
       const seen = {}, rows = [];
-      (Array.isArray(x.rows) ? x.rows : []).forEach(r=>{
+      src.forEach(r=>{
         const nm = String((r && r.name) || '').trim();
         if(!nm) return;
+        if(cgIsTotalName(nm)) return;               // v2.77 「合计 / 总计」行不是人，丢掉，别加第二遍
         const n = cgN(r && r.n);
-        if(seen[nm]!==undefined){ rows[seen[nm]].n = n; return; }
-        seen[nm] = rows.length;
+        const k = cgNameKey(nm) || nm;              // v2.77 Nancy 和 Nancy@ 是同一个人：按归一化 key 合并
+        if(seen[k]!==undefined){ rows[seen[k]].n = n; rows[seen[k]].name = nm; return; }
+        seen[k] = rows.length;
         rows.push({name:nm, n:n});
       });
-      x.rows = rows;
+      const vtot = cgValueTotalIdx(rows);           // 名字认不出的合计行（数正好 = 其余人之和）也丢掉
+      x.rows = rows.filter((r,i)=> !vtot[i]);
+      if(src.length && !x.rows.length) return null; // 整周只有合计行 → 这周没意义，丢掉
       x._sample = !!x._sample;
       return x;
-    });
+    }).filter(Boolean);
     // 同一天只留一条（后写的赢）
     const dSeen = {}, wKeep = [];
     o.weeks.sort((a,b)=> (a.date<b.date ? -1 : (a.date>b.date ? 1 : 0))).forEach(w=>{
@@ -22034,25 +22093,41 @@ function cgOpenWeek(wid){
     rows = (w.rows||[]).map(r=>({name:r.name, n:String(r.n)}));
   } else {
     // 新人：名单 + 上周的人都先摆出来，数量留空（空着不算数，绝不预填 0）
-    const p = cgLatest(g), names = [];
-    (g.staff||[]).forEach(n=>{ if(n && names.indexOf(n)<0) names.push(n); });
-    if(p) (p.rows||[]).forEach(r=>{ if(r.name && names.indexOf(r.name)<0) names.push(r.name); });
+    // v2.77 按「同一个人」去重：名单里 Nancy 和上周的 Nancy@ 只摆一行
+    const p = cgLatest(g), names = [], nk = {};
+    const push = n=>{ const k = cgNameKey(n) || n; if(n && k && !nk[k]){ nk[k]=1; names.push(n); } };
+    (g.staff||[]).forEach(push);
+    if(p) (p.rows||[]).forEach(r=>push(r.name));
     rows = names.map(n=>({name:n, n:''}));
   }
   cgDraftRows = rows;
   cgDraftRender();
   document.getElementById('modalCgWeek').style.display = 'flex';
 }
+// v2.77 草稿里哪些行是「合计行」：名字像合计（合计/总计…）或者 数正好等于其余各人相加（且站在首/末位）
+// 合计行 = 不参与上面的人数/合计统计、保存时不落库 —— 彻底避免「合计被加了第二遍」
+function cgDraftTotalIdx(){
+  const out = {}, rows = cgDraftRows || [];
+  const hasVal = r=> r && String((r&&r.name)||'').trim() && r.n!=='' && r.n!==null && r.n!==undefined;
+  rows.forEach((r,i)=>{ if(hasVal(r) && (r.t || cgIsTotalName(r.name))) out[i]=1; });
+  // 名字认不出的合计行：交给 cgValueTotalIdx（已标合计的行不参与数值判定）
+  const sim = rows.map((r,i)=> ({name: r ? r.name : '', n: (r && hasVal(r) && !out[i]) ? cgN(r.n) : null}));
+  const vtot = cgValueTotalIdx(sim);
+  Object.keys(vtot).forEach(k=>{ out[k] = 1; });
+  return out;
+}
 function cgDraftRender(){
   const box = document.getElementById('cgDraftBox');
   if(!box) return;
+  const tot = cgDraftTotalIdx();
   if(!cgDraftRows.length){
     box.innerHTML = '<div class="cg-draft-empty">还没有行 —— 点右上「＋ 加一行」，或把 Excel 两列粘到上面点「解析」</div>';
   } else {
     box.innerHTML = cgDraftRows.map((r,i)=>
-      '<div class="cg-draft-row">'
+      '<div class="cg-draft-row'+(tot[i]?' is-tot':'')+'">'
       + '<input class="nm" type="text" value="'+escAttr(r.name||'')+'" placeholder="销售名" autocomplete="off" data-cg-row="'+i+'" data-cg-f="name">'
       + '<input class="nn" type="number" min="0" step="1" value="'+escAttr(r.n===undefined||r.n===null?'':r.n)+'" placeholder="客户数" data-cg-row="'+i+'" data-cg-f="n">'
+      + (tot[i] ? '<span class="cg-tot-tag" title="这一行的数正好等于其余各人相加，是合计行：不计入上面的合计，保存时也不会保存">合计行</span>' : '')
       + '<button class="rm" type="button" title="删掉这一行" data-cg-rm="'+i+'">×</button>'
       + '</div>'
     ).join('');
@@ -22060,8 +22135,10 @@ function cgDraftRender(){
   cgDraftStat();
 }
 function cgDraftStat(){
+  const tot = cgDraftTotalIdx();
   let n=0, sum=0;
-  cgDraftRows.forEach(r=>{
+  cgDraftRows.forEach((r,i)=>{
+    if(tot[i]) return;                               // 合计行不算人、也不加进合计
     if(String((r&&r.name)||'').trim() && r.n!=='' && r.n!==null && r.n!==undefined){ n++; sum += cgN(r.n); }
   });
   const c=document.getElementById('cgDraftCount'), s=document.getElementById('cgDraftSum');
@@ -22095,23 +22172,30 @@ function cgParseLine(line){
   if(ni < 1) return null;                           // 数字在最前面 = 认不出是谁
   const name = parts.slice(0, ni).join(' ').trim();
   if(!name) return null;
-  return {name:name, n:cgN(parts[ni].replace(/[^\d.]/g,''))};
+  const one = {name:name, n:cgN(parts[ni].replace(/[^\d.]/g,''))};
+  if(cgIsTotalName(name)) one.t = 1;                 // v2.77 合计行打标：不当成人，也不加进合计
+  return one;
 }
 function cgParsePaste(){
   const raw = String(document.getElementById('cgPasteBox').value||'');
   if(!raw.trim()){ showToast('先把两列粘到框里'); return; }
-  const out = [];
+  const out = [], outIdx = {};
   let skip = 0;
   raw.split(/\r?\n/).forEach(line=>{
     const p = cgParseLine(line);
     if(!p){ if(String(line).trim()) skip++; return; }
-    const hit = out.filter(x=>x.name===p.name)[0];
-    if(hit) hit.n = p.n; else out.push(p);
+    const k = cgNameKey(p.name) || p.name;          // v2.77 Nancy / Nancy@ 按同一个人去重
+    if(outIdx[k]!==undefined){
+      out[outIdx[k]].n = p.n;
+      if(p.t) out[outIdx[k]].t = 1;
+    } else { outIdx[k] = out.length; out.push(p); }
   });
   if(!out.length){ showToast('一行都没认出来 —— 每行要带一个数字，比如「张三 42」'); return; }
-  cgDraftRows = out.map(x=>({name:x.name, n:String(x.n)}));
+  cgDraftRows = out.map(x=>{ const r = {name:x.name, n:String(x.n)}; if(x.t) r.t = 1; return r; });
   cgDraftRender();
-  showToast('✓ 认出 '+out.length+' 人'+(skip? '，跳过 '+skip+' 行（没数字的表头/空行）':''), 'info');
+  const totIdx = cgDraftTotalIdx(), nt = Object.keys(totIdx).length;
+  const nPerson = cgDraftRows.filter((r,i)=> !totIdx[i] && String(r.name||'').trim() && r.n!=='' && r.n!==null && r.n!==undefined).length;
+  showToast('✓ 认出 '+nPerson+' 人'+(nt? '（另有 '+nt+' 行合计，不会重复累加）':'')+(skip? '，跳过 '+skip+' 行（没数字的表头/空行）':''), 'info');
 }
 // ---------- v2.76：拖入 / 选择文件（Excel · CSV · 截图）→ 解析成草稿行 ----------
 // 复用运费模块已有的「文件 → 二维数组 / 文字」能力（手写 xlsx 解包 + Tesseract OCR），不引任何新库。
@@ -22156,7 +22240,9 @@ function cgRowFromCells(cells){
   const last = nums[nums.length-1];                       // 客户数取最右边那个数字
   const name = cells.slice(0, last.i).map(x=>x.trim()).filter(Boolean).join(' ').trim();
   if(!name) return null;
-  return {name:name, n:cgN(last.v)};
+  const one = {name:name, n:cgN(last.v)};
+  if(cgIsTotalName(name)) one.t = 1;                      // v2.77 合计行打标
+  return one;
 }
 // 一行文字 → 几格（Tab / 逗号 / 分号 / 竖线优先，认不出再按空格切）
 function cgCellsFromLine(line){
@@ -22192,15 +22278,24 @@ function cgRowsFromText(text){
   return out;
 }
 // 按姓名并入草稿表（同名覆盖数量，其余追加）—— 新一周的草稿里本来就摆着名单，文件只负责填数字
+// v2.77 同名按 cgNameKey 归一：Nancy 和 Nancy@ 算同一个人
 function cgMergeRows(got){
   const idx = {};
-  cgDraftRows.forEach((r,i)=>{ const k=String((r&&r.name)||'').trim(); if(k) idx[k]=i; });
+  cgDraftRows.forEach((r,i)=>{ const k=cgNameKey(r&&r.name); if(k) idx[k]=i; });
   let add = 0, upd = 0;
   got.forEach(g=>{
-    const k = String((g&&g.name)||'').trim();
+    const nm = String((g&&g.name)||'').trim();
+    const k = cgNameKey(nm) || nm;
     if(!k) return;
-    if(idx[k] !== undefined){ cgDraftRows[idx[k]].n = String(g.n); upd++; }
-    else { cgDraftRows.push({name:k, n:String(g.n)}); idx[k] = cgDraftRows.length-1; add++; }
+    if(idx[k] !== undefined){
+      cgDraftRows[idx[k]].n = String(g.n);
+      if(g.t) cgDraftRows[idx[k]].t = 1;
+      if(!g.t) upd++;
+    } else {
+      const row = {name:nm, n:String(g.n)};
+      if(g.t) row.t = 1;
+      cgDraftRows.push(row); idx[k] = cgDraftRows.length-1; if(!g.t) add++;
+    }
   });
   cgDraftRender();
   return {add:add, upd:upd};
@@ -22294,15 +22389,21 @@ async function cgIngest(files){
     showToast(errs.length ? ('没能解析出数据 —— '+errs[0]) : '没解析出数据', 'warning');
     return;
   }
-  // 同一个名字在多个文件里出现 → 后面的覆盖前面的
-  const uniq = [];
+  // 同一个名字在多个文件里出现 → 后面的覆盖前面的（v2.77 按归一化 key：Nancy / Nancy@ 算同一个人）
+  const uniq = [], uIdx = {};
   got.forEach(g=>{
-    const hit = uniq.filter(x=>x.name === g.name)[0];
-    if(hit) hit.n = g.n; else uniq.push(g);
+    const k = cgNameKey(g.name) || g.name;
+    if(uIdx[k] !== undefined){ uniq[uIdx[k]].n = g.n; if(g.t) uniq[uIdx[k]].t = 1; }
+    else { uIdx[k] = uniq.length; uniq.push(g); }
   });
   const m = cgMergeRows(uniq);
-  const total = uniq.reduce((s,r)=>s+cgN(r.n), 0);
-  let msg = '✓ 从文件里认出 '+uniq.length+' 人（新增 '+m.add+' · 填入 '+m.upd+'）· 合计 '+total+' 个客户';
+  // 数值型合计行（名字认不出、但数正好等于其余之和）也算合计，别报成「人」
+  const vU = cgValueTotalIdx(uniq.map(x=>({name:x.name, n: x.t ? null : cgN(x.n)})));
+  const nb = uniq.filter((x,i)=> !x.t && !vU[i]);
+  const nt = uniq.length - nb.length;
+  const total = nb.reduce((s,r)=>s+cgN(r.n), 0);
+  let msg = '✓ 从文件里认出 '+nb.length+' 人（新增 '+m.add+' · 填入 '+m.upd+'）· 合计 '+total+' 个客户';
+  if(nt) msg += '；另有 '+nt+' 行合计行，已标出、不会重复累加';
   if(errs.length) msg += '；'+errs.length+' 个文件没读成：'+errs[0];
   showToast(msg, errs.length ? 'warning' : 'info');
 }
@@ -22313,28 +22414,32 @@ function cgSaveWeek(){
   const date = String(document.getElementById('cgWeekDate').value||'');
   if(!cgIsDate(date)){ showToast('统计日没填（点输入框右边选一个）'); return; }
   const note = String(document.getElementById('cgWeekNote').value||'').trim();
-  const rows = [], seen = {};
-  cgDraftRows.forEach(r=>{
+  const rows = [], seen = {}, tot = cgDraftTotalIdx();
+  let igN = 0, igSum = 0;
+  cgDraftRows.forEach((r,i)=>{
     const nm = String((r&&r.name)||'').trim();
     if(!nm) return;
     if(r.n==='' || r.n===null || r.n===undefined) return;   // 空着 = 没填，绝不记成 0
     const n = cgN(r.n);
-    if(seen[nm]!==undefined){ rows[seen[nm]].n = n; return; }
-    seen[nm] = rows.length;
+    if(tot[i]){ igN++; igSum += n; return; }                 // v2.77 合计行不算人、不落库 → 合计不会被加第二遍
+    const k = cgNameKey(nm) || nm;                            // v2.77 Nancy / Nancy@ 是同一个人，只留一条
+    if(seen[k]!==undefined){ rows[seen[k]].n = n; return; }
+    seen[k] = rows.length;
     rows.push({name:nm, n:n});
   });
-  if(!rows.length){ showToast('一个人都没填数 —— 至少要填一个人的客户数'); return; }
+  if(!rows.length){ showToast(igN ? '这里只有合计行、没有逐个销售的客户数 —— 至少要填一个人的数' : '一个人都没填数 —— 至少要填一个人的客户数'); return; }
+  const ign = {n:igN, sum:igSum};
   const dup = (g.weeks||[]).filter(w=>w.date===date && w.id!==cgWeekEditId)[0];
   if(dup){
     showConfirm(date+' 这天已经录过了（合计 '+cgSum(dup)+' 个客户）。\n\n要用这次填的覆盖掉那一次吗？', function(){
-      cgWriteWeek(g, date, note, rows, dup);
+      cgWriteWeek(g, date, note, rows, dup, ign);
     });
     return;
   }
   const cur = cgWeekEditId ? (g.weeks||[]).filter(w=>w.id===cgWeekEditId)[0] : null;
-  cgWriteWeek(g, date, note, rows, cur);
+  cgWriteWeek(g, date, note, rows, cur, ign);
 }
-function cgWriteWeek(g, date, note, rows, target){
+function cgWriteWeek(g, date, note, rows, target, ign){
   if(target){ target.date=date; target.note=note; target.rows=rows; target._sample=false; }
   else { g.weeks.push({id:'w'+uid(), date:date, note:note, rows:rows, _sample:false}); }
   if(!Array.isArray(g.staff)) g.staff = [];
@@ -22345,7 +22450,13 @@ function cgWriteWeek(g, date, note, rows, target){
   closeModal('modalCgWeek');
   renderCg();
   const total = rows.reduce((s,r)=>s+r.n, 0);
-  showToast('✓ 已保存 '+date+'：'+rows.length+' 人、合计 '+total+' 个客户','info');
+  let extra = '';
+  if(ign && ign.n){
+    extra = (ign.sum !== total)
+      ? '（合计行写的是 '+ign.sum+'，逐人相加是 '+total+'，已按逐人算）'
+      : '（已跳过 '+ign.n+' 行合计行，没有重复累加）';
+  }
+  showToast('✓ 已保存 '+date+'：'+rows.length+' 人、合计 '+total+' 个客户'+extra,'info');
 }
 function cgCancelWeek(){ cgWeekEditId=null; cgDraftRows=[]; closeModal('modalCgWeek'); }
 function cgDelWeek(wid){
