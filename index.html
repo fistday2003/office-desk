@@ -707,9 +707,15 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 .cg-stat-cell .k{font-size:11.5px;color:var(--text-muted);line-height:1.5}
 .cg-stat-cell .v{font-size:20px;font-weight:800;line-height:1.3}
 .cg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(296px,1fr));gap:12px;margin-top:12px}
-.cg-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:var(--transition);max-width:560px}
+.cg-card{position:relative;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:var(--transition);max-width:560px}
 .cg-card:hover{box-shadow:var(--shadow-md);border-color:var(--primary)}
-.cg-card-name{font-size:15.5px;font-weight:700;line-height:1.4;word-break:break-word}
+.cg-card-name{font-size:15.5px;font-weight:700;line-height:1.4;word-break:break-word;padding-right:24px}
+.cg-card.arch .cg-card-name{padding-right:72px}
+/* v2.78 卡片右上角删除 / 折叠区里恢复 —— 只改状态不删数据 */
+.cg-card-del{position:absolute;top:9px;right:9px;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1px solid var(--border);border-radius:6px;background:var(--card-bg);color:var(--text-secondary);font-size:13px;line-height:1;cursor:pointer;opacity:.85;transition:var(--transition)}
+.cg-card-del:hover{opacity:1;color:var(--danger);background:var(--danger-light);border-color:var(--danger-light)}
+.cg-card.arch .cg-card-del{width:auto;height:22px;padding:0 8px;gap:3px;font-size:11.5px;font-weight:700;opacity:1;color:var(--primary);background:var(--primary-light)}
+.cg-card.arch .cg-card-del:hover{color:#fff;background:var(--primary);border-color:var(--primary)}
 .cg-card-sub{font-size:11.5px;color:var(--text-muted);margin:2px 0 10px}
 .cg-card-num{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cg-big{font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -730,7 +736,10 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 .cg-empty{background:var(--card-bg);border:1px dashed var(--border);border-radius:var(--radius);padding:34px 20px;text-align:center;color:var(--text-secondary)}
 .cg-empty h3{font-size:16px;margin-bottom:8px;color:var(--text)}
 .cg-empty p{font-size:13px;line-height:1.85;max-width:540px;margin:0 auto 16px}
-.cg-back{border:none;background:none;color:var(--primary);font-size:13px;font-weight:600;padding:0;margin-bottom:10px;display:inline-flex;align-items:center;gap:4px}
+.cg-back{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;margin-bottom:12px;border:1px solid var(--primary);border-radius:8px;background:var(--primary-light);color:var(--primary);font-size:13.5px;font-weight:700;line-height:1.4;cursor:pointer;box-shadow:var(--shadow);transition:var(--transition)}
+.cg-back:hover{background:var(--primary);border-color:var(--primary);color:#fff}
+.cg-back .arw{font-size:15px;line-height:1}
+.cg-detail-acts .cg-del-btn:hover{color:var(--danger);border-color:var(--danger);background:var(--danger-light)}
 .cg-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .cg-detail-name{font-size:20px;font-weight:800;line-height:1.3;word-break:break-word}
 .cg-detail-sub{font-size:12px;color:var(--text-muted);margin-top:3px;line-height:1.7}
@@ -751,6 +760,8 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 .cg-tbl th:nth-child(5),.cg-tbl td:nth-child(5){width:16%}
 .cg-tbl th:nth-child(6),.cg-tbl td:nth-child(6){width:16%}
 .cg-tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--text-muted);padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+/* v2.78 表头「上周 / 本周」下面带具体日期，两行显示 */
+.cg-tbl th .cg-th-d{display:block;font-size:10.5px;font-weight:500;opacity:.8;margin-top:1px;letter-spacing:.2px}
 .cg-tbl td{padding:7px 8px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
 .cg-tbl tr:last-child td{border-bottom:none}
 .cg-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
@@ -1932,7 +1943,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.77 · 2026-12-15</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.78 · 2026-12-15</div>
     </div>
   </aside>
 
@@ -2088,7 +2099,7 @@ tr:hover .fr-fwd-acts{opacity:1}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="3.2"/><path d="M2.5 20v-1.4a4.8 4.8 0 014.8-4.8h1.4a4.8 4.8 0 014.8 4.8V20"/><path d="M15.5 20v-6.5M19 20V9M22.5 20v-3.5"/></svg>
             客群跟进
           </div>
-          <p class="section-subtitle">每周录一次「这个客群里、每个销售名下有多少客户」，工具自动拿本周和上周比，直接告诉你<b>谁在涨、谁在掉、谁这周没报数</b>。多个客群各看各的；不再关注的收进折叠区，<b>数据一条不删</b>。</p>
+          <p class="section-subtitle">每周录一次「这个客群里、每个销售名下有多少客户」，工具自动拿本周和上周比，直接告诉你<b>谁在涨、谁在掉、谁这周没报数</b>。多个客群各看各的；点卡片右上角 <b>✕</b> 删除客群，会收进下面的折叠区，<b>数据一条不删</b>。</p>
         </div>
         <div class="cg-tools">
           <button class="btn btn-primary btn-sm" onclick="cgOpenGroup('')">＋ 新建客群</button>
@@ -3196,7 +3207,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.77';
+const APP_VERSION = 'v2.78';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -21822,8 +21833,12 @@ function cgMiniBars(g){
 function cgCardHtml(g){
   const d = cgDiff(g, '', 'num');
   const w = d.cur;
+  const arch = (g.status==='archived');
   const sub = w ? (fmtDate(w.date) + (g.note ? ' · '+escHtml(g.note) : '')) : '还没录过数';
-  return '<div class="cg-card" data-cg-open="'+escAttr(g.id)+'" role="button" tabindex="0">'
+  return '<div class="cg-card'+(arch?' arch':'')+'" data-cg-open="'+escAttr(g.id)+'" role="button" tabindex="0">'
+    + (arch
+      ? '<button class="cg-card-del" type="button" title="恢复这个客群" data-cg-restore="'+escAttr(g.id)+'">↩ 恢复</button>'
+      : '<button class="cg-card-del" type="button" title="删除这个客群（收进下面的折叠区，可恢复）" data-cg-del="'+escAttr(g.id)+'">✕</button>')
     + '<div class="cg-card-name">'+escHtml(g.name)+'</div>'
     + '<div class="cg-card-sub">'+sub+'</div>'
     + '<div class="cg-card-num"><span class="cg-big">'+d.sumCur+'</span><span class="cg-unit">个客户</span>'
@@ -21849,22 +21864,22 @@ function cgListHtml(){
   active.forEach(g=>{ const d=cgDiff(g,'','num'); totalNow += d.sumCur; if(d.sumPrev!==null){ totalPrev += d.sumPrev; hasPrev = true; } });
 
   let h = '<div class="cg-stat">'
-    + '<div class="cg-stat-cell"><div class="k">关注中的客群</div><div class="v">'+active.length+' 个</div></div>'
+    + '<div class="cg-stat-cell"><div class="k">跟进中的客群</div><div class="v">'+active.length+' 个</div></div>'
     + '<div class="cg-stat-cell"><div class="k">本周已录</div><div class="v">'+done+' / '+active.length+'</div></div>'
     + '<div class="cg-stat-cell"><div class="k">客户总数（各群最新一周）</div><div class="v">'+totalNow+'</div></div>'
     + (hasPrev ? '<div class="cg-stat-cell"><div class="k">比各群上一周</div><div class="v">'+cgDeltaHtml(totalNow-totalPrev, totalPrev)+'</div></div>' : '')
     + '</div>';
 
   if(!active.length){
-    h += '<div class="cg-empty" style="margin-top:12px"><h3>关注中的客群是空的</h3>'
-      + '<p>下面的折叠区里还有 '+arch.length+' 个已放弃关注的客群，点开可以随时恢复。</p>'
+    h += '<div class="cg-empty" style="margin-top:12px"><h3>还没有在跟的客群</h3>'
+      + '<p>下面的折叠区里还有 '+arch.length+' 个已删除的客群，点开可以随时恢复。</p>'
       + '<button class="btn btn-primary" onclick="cgOpenGroup(\'\')">＋ 新建客群</button></div>';
   } else {
     h += '<div class="cg-grid">' + active.map(cgCardHtml).join('') + '</div>';
   }
 
   if(arch.length){
-    h += '<details class="cg-fold"><summary>已放弃关注（'+arch.length+'）· 数据都还在，点开可恢复</summary>'
+    h += '<details class="cg-fold"><summary>已删除的客群（'+arch.length+'）· 数据都还在，点开可恢复</summary>'
       + '<div class="cg-fold-body"><div class="cg-grid">' + arch.map(cgCardHtml).join('') + '</div></div></details>';
   }
   return h;
@@ -21934,18 +21949,18 @@ function cgTrendSvg(g){
 function cgDetailHtml(g){
   const d = cgDiff(g, '');
   const arch = (g.status==='archived');
-  let h = '<button class="cg-back" onclick="cgBack()">‹ 返回客群列表</button>';
+  let h = '<button class="cg-back" onclick="cgBack()"><span class="arw">←</span> 返回客群列表</button>';
   h += '<div class="cg-detail-head"><div>'
      + '<div class="cg-detail-name">'+escHtml(g.name)+'</div>'
-     + '<div class="cg-detail-sub">'+(arch ? ('已放弃关注'+(g.archivedAt? ' · '+escHtml(g.archivedAt):'')) : '关注中')
+     + '<div class="cg-detail-sub">'+(arch ? ('已删除'+(g.archivedAt? ' · '+escHtml(g.archivedAt):'')) : '跟进中')
      + (g.note ? ' · '+escHtml(g.note) : '')+'</div></div>'
      + '<div class="cg-detail-acts">'
      + '<button class="btn btn-primary btn-sm" onclick="cgOpenWeek(\'\')">＋ 录这一周</button>'
      + '<button class="btn btn-ghost btn-sm" onclick="cgCopyReport()">复制对比报告</button>'
      + '<button class="btn btn-ghost btn-sm" onclick="cgExportCsv()">导出 CSV</button>'
      + '<button class="btn btn-ghost btn-sm" onclick="cgOpenGroup()">改名 / 改备注</button>'
-     + (arch ? '<button class="btn btn-ghost btn-sm" onclick="cgUnarchive()">恢复关注</button>'
-             : '<button class="btn btn-ghost btn-sm" onclick="cgArchive()">放弃关注</button>')
+     + (arch ? '<button class="btn btn-ghost btn-sm" onclick="cgUnarchive()">恢复客群</button>'
+             : '<button class="btn btn-ghost btn-sm cg-del-btn" onclick="cgArchive()">删除客群</button>')
      + '</div></div>';
 
   h += '<div class="cg-stat">'
@@ -21969,7 +21984,10 @@ function cgDetailHtml(g){
      + '<span class="cg-sort"><button class="cg-mini-btn'+(cgSort==='num'?' on':'')+'" onclick="cgSetSort(\'num\')">按人数</button>'
      + '<button class="cg-mini-btn'+(cgSort==='diff'?' on':'')+'" onclick="cgSetSort(\'diff\')">按增减</button></span>'
      + '</div><div class="cg-tbl-wrap"><table class="cg-tbl"><thead><tr>'
-     + '<th>销售</th><th class="num">上周</th><th class="num">本周</th><th class="num">增减</th><th class="num">变化</th><th>状态</th>'
+     + '<th>销售</th>'
+     + '<th class="num">上周'+(d.prev?'<span class="cg-th-d">'+fmtDate(d.prev.date)+'</span>':'')+'</th>'
+     + '<th class="num">本周'+(d.cur?'<span class="cg-th-d">'+fmtDate(d.cur.date)+'</span>':'')+'</th>'
+     + '<th class="num">增减</th><th class="num">变化</th><th>状态</th>'
      + '</tr></thead><tbody>';
   d.rows.forEach(r=>{
     h += '<tr'+(r.tag==='gone'?' class="gone"':'')+'>'
@@ -22063,11 +22081,11 @@ function cgSaveGroup(){
 function cgArchive(gid){
   const g = cgGroupById(gid===undefined ? cg.sel : gid);
   if(!g) return;
-  showConfirm('放弃关注「'+g.name+'」？\n\n它会收进下面的折叠区，数据一条不删，随时可以恢复关注。', function(){
+  showConfirm('删除「'+g.name+'」？\n\n它会收进下面的折叠区，数据一条都不删，随时可以恢复。', function(){
     g.status = 'archived'; g.archivedAt = cgNowStr(); g._touched = true;
     if(cg.sel === g.id){ cg.sel=''; cgView='list'; }
     saveAll(); renderCg();
-    showToast('已收进折叠区，数据都还在','info');
+    showToast('已收进下面的折叠区，数据都还在','info');
   });
 }
 function cgUnarchive(gid){
@@ -22075,7 +22093,7 @@ function cgUnarchive(gid){
   if(!g) return;
   g.status = 'active'; g.archivedAt = ''; g._touched = true;
   saveAll(); renderCg();
-  showToast('已恢复关注','info');
+  showToast('已恢复到上面的客群列表','info');
 }
 
 // ---------- 录某一周 ----------
@@ -22548,6 +22566,11 @@ function cgExportCsv(){
 document.addEventListener('click', function(e){
   const t = e.target;
   if(!t || !t.closest) return;
+  // v2.78 卡片右上角「删除 / 恢复」要先判，否则会被卡片的 data-cg-open 抢走（点删除变成打开详情）
+  const del = t.closest('[data-cg-del]');
+  if(del){ cgArchive(del.getAttribute('data-cg-del')); return; }
+  const rst = t.closest('[data-cg-restore]');
+  if(rst){ cgUnarchive(rst.getAttribute('data-cg-restore')); return; }
   const open = t.closest('[data-cg-open]');
   if(open){ cgOpenDetail(open.getAttribute('data-cg-open')); return; }
   const rm = t.closest('[data-cg-rm]');
