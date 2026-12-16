@@ -752,26 +752,28 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 .cg-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .cg-panel-title{font-size:13.5px;font-weight:700}
 .cg-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.cg-tbl{width:100%;max-width:780px;border-collapse:collapse;font-size:13px;table-layout:fixed;min-width:520px}
+.cg-tbl{width:100%;max-width:780px;border-collapse:collapse;font-size:15px;table-layout:fixed;min-width:560px;color:#0f172a}
 .cg-tbl th:nth-child(1),.cg-tbl td:nth-child(1){width:26%}
 .cg-tbl th:nth-child(2),.cg-tbl td:nth-child(2){width:14%}
 .cg-tbl th:nth-child(3),.cg-tbl td:nth-child(3){width:14%}
 .cg-tbl th:nth-child(4),.cg-tbl td:nth-child(4){width:14%}
 .cg-tbl th:nth-child(5),.cg-tbl td:nth-child(5){width:16%}
 .cg-tbl th:nth-child(6),.cg-tbl td:nth-child(6){width:16%}
-.cg-tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--text-muted);padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
-/* v2.78 表头「上周 / 本周」下面带具体日期，两行显示 */
-.cg-tbl th .cg-th-d{display:block;font-size:10.5px;font-weight:500;opacity:.8;margin-top:1px;letter-spacing:.2px}
-.cg-tbl td{padding:7px 8px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+.cg-tbl th{text-align:left;font-size:12.5px;font-weight:700;color:var(--text-secondary);padding:7px 8px;border-bottom:1px solid #cbd5e1;white-space:nowrap}
+/* v2.78 表头「上周 / 本周」下面带具体日期，两行显示；v2.79 整表字号放大 + 颜色加深 */
+.cg-tbl th .cg-th-d{display:block;font-size:11.5px;font-weight:600;opacity:1;color:var(--text-secondary);margin-top:1px;letter-spacing:.2px}
+.cg-tbl td{padding:9px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;color:#0f172a;font-weight:500}
 .cg-tbl tr:last-child td{border-bottom:none}
-.cg-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
-.cg-tbl .who{font-weight:600;white-space:normal;word-break:break-word}
-.cg-tbl tr.gone td{color:var(--text-muted)}
+.cg-tbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.cg-tbl .who{font-weight:700;color:#0f172a;white-space:normal;word-break:break-word}
+.cg-tbl tr.gone td{color:var(--text-secondary)}
 .cg-tbl tr.gone .who{text-decoration:line-through;font-weight:500}
-.cg-tbl tfoot td{font-weight:700;border-top:2px solid var(--border);border-bottom:none;padding-top:9px}
-.cg-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.cg-tbl tr.gone .num{font-weight:500}
+.cg-tbl tfoot td{font-weight:700;border-top:2px solid #cbd5e1;border-bottom:none;padding-top:10px;color:#0f172a;font-size:15.5px}
+.cg-tbl tfoot .num{font-weight:700}
+.cg-tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap}
 .cg-tag.new{color:#047857;background:var(--success-light)}
-.cg-tag.gone{color:#b45309;background:var(--warning-light)}
+.cg-tag.gone{color:#92400e;background:var(--warning-light)}
 .cg-tag.warn{color:#b91c1c;background:var(--danger-light)}
 .cg-week-list{display:flex;flex-direction:column;gap:6px}
 .cg-week-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;background:var(--bg);font-size:12.5px}
@@ -783,7 +785,7 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
 .cg-mini-btn.del:hover{color:var(--danger);background:var(--danger-light)}
 .cg-mini-btn.on{color:var(--primary);background:var(--primary-light);font-weight:600}
 .cg-sort{display:inline-flex;gap:2px;border:1px solid var(--border);border-radius:6px;padding:1px}
-.cg-tag.flat{color:var(--text-muted);background:var(--bg)}
+.cg-tag.flat{color:var(--text-secondary);background:#e2e8f0}
 .cg-mini rect{fill:#7dd3fc}
 .cg-mini rect.on{fill:var(--primary)}
 .cg-mini line.base{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -832,8 +834,11 @@ body.note-dragging .tab-panel.active #noteList .note-card{outline:2px dashed var
   .cg-drop-btn{display:none}                    /* 整块都能点，不用再摆一个按钮 */
   .cg-draft-row .nn{flex:0 0 84px}
   .cg-tot-tag{padding:1px 4px;font-size:10px}
-  .cg-tbl{font-size:12px}
-  .cg-tbl th,.cg-tbl td{padding:6px 5px}
+  .cg-tbl{font-size:13.5px;min-width:520px}
+  .cg-tbl th{font-size:12px}
+  .cg-tbl th .cg-th-d{font-size:11px}
+  .cg-tbl th,.cg-tbl td{padding:7px 5px}
+  .cg-tbl tfoot td{font-size:14px}
   .modal-actions.cg-sticky{flex-wrap:wrap}
   .cg-sticky-hint{flex:1 1 100%;margin-bottom:2px}
 }
@@ -1943,7 +1948,7 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.78 · 2026-12-15</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.79 · 2026-12-16</div>
     </div>
   </aside>
 
@@ -3207,7 +3212,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.78';
+const APP_VERSION = 'v2.79';
 let tasks = [];
 let notes = [];
 let projects = [];
