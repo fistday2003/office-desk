@@ -1791,35 +1791,91 @@ tr:hover .fr-fwd-acts{opacity:1}
   .isp-tools .btn{flex:1 1 auto;justify-content:center}
   .isp-filters input{width:100%}
 }
-
-/* ===== v2.80 绩效评价模块 ===== */
-.pf-wrap{font-size:13px}
-.pf-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 14px;padding:10px 12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px}
-.pf-bar label{font-size:12.5px;color:var(--text-secondary);font-weight:600}
-.pf-bar select,.pf-bar input{font-family:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card-bg);color:var(--text);min-height:30px}
-.pf-bar input{width:72px}
-.pf-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12.5px}
-.pf-tbl th,.pf-tbl td{border:1px solid var(--border);padding:6px 8px;text-align:center;vertical-align:middle}
-.pf-tbl thead th{background:#1e3a5f;color:#fff;font-weight:700;white-space:nowrap}
-.pf-tbl thead tr+tr th{background:#2b537e;font-size:12px}
-.pf-tbl th.pf-g1{background:#1e3a5f}
-.pf-tbl th.pf-g2{background:#0f766e}
-.pf-tbl th.pf-g3{background:#b45309}
-.pf-tbl th.pf-g4{background:#475569}
-.pf-tbl td.pf-lbl{text-align:left;font-weight:600;white-space:nowrap;background:#f8fafc}
-.pf-tbl td.pf-in{background:#eff6ff}
-.pf-tbl td.pf-calc{background:#f1f5f9;color:var(--text-secondary);font-variant-numeric:tabular-nums}
-.pf-tbl tr.pf-total td{background:#fef6e7;font-weight:700;color:#0f172a}
-.pf-tbl input{width:62px;text-align:center;font-family:inherit;font-size:12.5px;padding:4px 5px;border:1px solid #bfdbfe;border-radius:5px;background:#fff;color:var(--text)}
-.pf-tbl input:focus{outline:2px solid #3b82f6;border-color:#3b82f6}
-.pf-note{font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin:4px 0 14px}
-.pf-sec{font-size:14px;font-weight:700;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
-.pf-sec small{font-weight:500;font-size:11.5px;color:var(--text-secondary)}
-.pf-ok{color:#15803d;font-weight:700}
-.pf-low{color:#b91c1c;font-weight:700}
-@media (max-width:768px){.pf-tbl{font-size:11.5px}.pf-tbl th,.pf-tbl td{padding:4px 4px}.pf-tbl input{width:48px}}
+/* ===== 绩效评价（v2.80 新增模块）：标准 + 每周打分 + 汇总分 一张表 ===== */
+.pf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.pf-head>div:first-child{flex:1 1 260px;min-width:0}
+.pf-tools{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.pf-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 10px;padding:8px 10px;background:var(--card-bg);border:1px solid var(--border);border-radius:8px}
+.pf-toolbar label{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:12px;color:var(--text-secondary);font-weight:600}
+.pf-toolbar input[type="month"]{width:auto;padding:4px 8px;font-size:13px}
+.pf-toolbar input[type="number"]{width:62px;padding:4px 6px;font-size:13px;text-align:center}
+.pf-toolbar .sp{flex:1}
+.pf-hint{font-size:12px;color:var(--text-secondary)}
+.pf-smpbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:7px 10px;margin-bottom:8px}
+.pf-smpbar .btn{padding:3px 9px;font-size:12px}
+.pf-paper{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:16px 18px 14px;box-shadow:var(--shadow)}
+.pf-title{background:#1e3a5f;color:#fff;font-size:20px;font-weight:700;text-align:center;letter-spacing:1px;padding:12px 8px;border-radius:4px 4px 0 0}
+.pf-meta{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:#eef2f7;border:1px solid #94a3b8;border-top:none;padding:8px 12px;font-size:13px;color:#1e293b}
+.pf-meta b{color:#0f172a}
+.pf-meta .sp{flex:1}
+.pf-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pf-tbl{width:100%;min-width:1040px;border-collapse:collapse;table-layout:fixed;margin-top:0;font-size:13px;color:#0f172a}
+.pf-tbl th,.pf-tbl td{border:1px solid #94a3b8;padding:6px 6px;vertical-align:middle}
+.pf-tbl thead th{background:#2f5597;color:#fff;font-weight:700;text-align:center;font-size:13px;padding:8px 4px;line-height:1.35}
+.pf-tbl th.pf-c-no{width:38px}
+.pf-tbl th.pf-c-item{width:74px}
+.pf-tbl th.pf-c-desc{width:190px}
+.pf-tbl th.pf-c-std{width:132px}
+.pf-tbl th.pf-c-coef{width:48px}
+.pf-tbl th.pf-c-w{width:54px}
+.pf-tbl th.pf-c-week{width:92px}
+.pf-tbl th.pf-c-m{width:92px}
+.pf-tbl td.pf-no{text-align:center;font-weight:700;font-size:15px}
+.pf-tbl td.pf-item{text-align:center;font-weight:700;font-size:14px;background:#f8fafc}
+.pf-tbl td.pf-desc{font-size:12px;color:#334155;line-height:1.55;background:#fff}
+.pf-tbl td.pf-std{font-size:12px;line-height:1.45}
+.pf-tbl td.pf-coef{text-align:center;font-weight:700;font-size:14px;background:#f8fafc}
+.pf-tbl td.pf-w{text-align:center;font-weight:700;font-size:14px;background:#f8fafc}
+.pf-tbl td.pf-cell{padding:4px 4px;text-align:center;background:#fff}
+.pf-in{width:70px;padding:5px 4px;text-align:center;font-size:17px;font-weight:700;color:#0f172a;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc}
+.pf-in:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 2px rgba(8,145,178,.15)}
+.pf-in.warn{border-color:#f59e0b;background:#fffbeb}
+.pf-in::placeholder{color:#94a3b8;font-weight:500}
+.pf-open{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:58px;padding:3px 2px;border:1px solid #cbd5e1;border-radius:5px;background:#f8fafc;color:#0f172a;cursor:pointer}
+.pf-open:hover{border-color:var(--primary);background:#ecfeff}
+.pf-open b{font-size:17px;font-weight:700;line-height:1.2}
+.pf-open span{font-size:10.5px;color:#64748b;line-height:1.2;white-space:nowrap}
+.pf-open.empty b{color:#94a3b8}
+.pf-tbl td.pf-m{text-align:center;font-size:17px;font-weight:700;background:#f1f5f9;color:#0f172a}
+.pf-tbl tr.pf-total td{background:#e2e8f0;font-weight:700;font-size:14px;text-align:center;padding:8px 4px}
+.pf-tbl tr.pf-total td.pf-total-lbl{text-align:center;letter-spacing:2px}
+.pf-tbl tr.pf-note td{font-size:11.5px;color:#475569;line-height:1.7;text-align:left;padding:8px 10px;background:#f8fafc}
+.pf-foot{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:#475569}
+.pf-foot input{flex:1;padding:5px 8px;font-size:13px}
+.pf-tip{font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.75}
+/* 截图模式：只留考核表 */
+body.pf-focus{background:#fff}
+body.pf-focus .sidebar,body.pf-focus .mobile-nav,body.pf-focus .page-header,body.pf-focus .pf-head,body.pf-focus .pf-toolbar,body.pf-focus .pf-tip,body.pf-focus .pf-smpbar,body.pf-focus #banner,body.pf-focus .sync-import-bar{display:none!important}
+body.pf-focus .app-container{display:block}
+body.pf-focus .main-content{max-height:none;overflow:visible;padding:18px 20px}
+body.pf-focus .pf-paper{max-width:1280px;margin:0 auto;border:none;box-shadow:none;padding:0}
+.pf-exit{display:none;position:fixed;right:10px;bottom:10px;z-index:9999;padding:6px 12px;border-radius:16px;background:#0f172a;color:#fff;font-size:12px;opacity:.55;cursor:pointer}
+body.pf-focus .pf-exit{display:block}
+.pf-exit:hover{opacity:1}
+.pf-modal-tip{font-size:12px;color:var(--text-secondary);margin:6px 0 12px;line-height:1.7}
+.pf-mrow{display:flex;gap:10px;flex-wrap:wrap}
+.pf-mrow .form-group{flex:1 1 120px}
+.pf-mcalc{margin-top:10px;padding:8px 10px;border-radius:8px;background:#f0f9ff;border:1px solid #bae6fd;font-size:13px;color:#0c4a6e;line-height:1.7}
+.pf-mcalc b{font-size:16px}
+@media (max-width:768px){
+  .pf-toolbar{padding:6px 8px}
+  .pf-paper{padding:10px 8px}
+  .pf-title{font-size:16px;padding:10px 6px}
+  .pf-meta{gap:10px;font-size:12px;padding:6px 8px}
+  .pf-foot{flex-wrap:wrap}
+}
+@media print{
+  .sidebar,.mobile-nav,.page-header,.pf-head,.pf-toolbar,.pf-tip,.pf-smpbar,.pf-exit,.toast,.modal-overlay,#banner,.sync-import-bar{display:none!important}
+  .app-container{display:block!important}
+  .main-content{max-height:none!important;overflow:visible!important;padding:0!important}
+  .tab-panel{display:none!important}
+  #tab-perf{display:block!important}
+  body{background:#fff!important}
+  .pf-paper{border:none!important;box-shadow:none!important;padding:0!important}
+  .pf-tbl{min-width:0!important}
+  @page{size:A4 landscape;margin:8mm}
+}
 </style>
-</head>
 <body>
 
 <!-- ====== HEADER ====== -->
@@ -1941,6 +1997,10 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="3.2"/><path d="M2.5 20v-1.4a4.8 4.8 0 014.8-4.8h1.4a4.8 4.8 0 014.8 4.8V20"/><path d="M15.5 20v-6.5M19 20V9M22.5 20v-3.5"/></svg>
         客群跟进
       </button>
+      <button class="nav-item" data-tab="perf" title="绩效评价：外贸销售部月度绩效——打分标准、每周打分、汇总分在同一张表，填完可截图交总经办">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        绩效评价
+      </button>
       <button class="nav-item" data-tab="inspect" title="两店（朗格斯 / 凡适）逐日巡检台账：未回预警 / 高潜商机 / 风险合规 / 话术质检">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.6-4.6"/><path d="M7.6 10.6l2 2 3.6-3.6"/></svg>
         店铺巡检
@@ -1968,10 +2028,6 @@ tr:hover .fr-fwd-acts{opacity:1}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>
         面料库
         <span class="nav-badge" id="fabBadge" style="display:none">0</span>
-      </button>
-      <button class="nav-item" data-tab="perf" title="外贸销售部绩效评价：每周打分，月度自动汇总考核分">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M12 20v-6"/><path d="M5 20h14"/></svg>
-        绩效评价
       </button>
     </nav>
     <div class="sidebar-footer">
@@ -2143,16 +2199,25 @@ tr:hover .fr-fwd-acts{opacity:1}
       </div>
       <div id="cgContent"></div>
     </div>
+
     <!-- TAB: 绩效评价（v2.80 新增模块） -->
     <div class="tab-panel" id="tab-perf">
-      <div class="section-title">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M12 20v-6"/><path d="M5 20h14"/></svg>
-        绩效评价（外贸销售部）
+      <div class="pf-head">
+        <div>
+          <div class="section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+            绩效评价
+          </div>
+          <p class="section-subtitle">外贸销售部月度绩效：<b>打分标准 + 每周打分 + 汇总分都在一张表里</b>。每周点开对应周次填分，自动算「本月考核分」；填完点「<b>截图模式</b>」只留表格截图，或「打印 / 存 PDF」交总经办。</p>
+        </div>
+        <div class="pf-tools">
+          <button class="btn btn-ghost btn-sm" onclick="pfToggleFocus()">截图模式</button>
+          <button class="btn btn-primary btn-sm" onclick="window.print()">打印 / 存 PDF</button>
+        </div>
       </div>
-      <p class="section-subtitle">外贸销售部（<b>不含运营</b>）部门绩效：<b>每周打分 × 权重 = 本周单项考核分</b>；本月各周考核分相加 ÷ 本月周数 = 本月本项考核分；四项相加 = <b>本月部门考核分</b>。分数与绩效工资系数同尺度，自动保存。</p>
       <div id="perfContent"></div>
+      <button class="pf-exit" onclick="pfToggleFocus()">退出截图模式（Esc）</button>
     </div>
-
 
     <!-- TAB: 店铺巡检（v2.56 新增模块） -->
     <div class="tab-panel" id="tab-inspect">
@@ -2249,6 +2314,10 @@ tr:hover .fr-fwd-acts{opacity:1}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="3.2"/><path d="M2.5 20v-1.4a4.8 4.8 0 014.8-4.8h1.4a4.8 4.8 0 014.8 4.8V20"/><path d="M15.5 20v-6.5M19 20V9M22.5 20v-3.5"/></svg>
     客群
   </button>
+  <button class="mnav-item" data-mtab="perf">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+    绩效
+  </button>
   <button class="mnav-item" data-mtab="inspect">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.6-4.6"/><path d="M7.6 10.6l2 2 3.6-3.6"/></svg>
     巡检
@@ -2272,10 +2341,6 @@ tr:hover .fr-fwd-acts{opacity:1}
   <button class="mnav-item" data-mtab="fabric">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>
     面料
-  </button>
-  <button class="mnav-item" data-mtab="perf">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M12 20v-6"/><path d="M5 20h14"/></svg>
-    绩效
   </button>
 </nav>
 
@@ -3240,6 +3305,19 @@ tr:hover .fr-fwd-acts{opacity:1}
   </div>
 </div>
 
+<!-- ====== MODAL: 绩效评价 · 填一周打分（v2.80）====== -->
+<div class="modal-overlay" id="modalPfWeek" style="display:none">
+  <div class="modal" style="width:min(460px,95vw);max-width:min(460px,95vw)">
+    <h3 id="modalPfWeekTitle" style="margin:0">填一周打分</h3>
+    <p class="pf-modal-tip" id="modalPfWeekTip"></p>
+    <div id="modalPfWeekBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="pfCloseCell()">取消</button>
+      <button class="btn btn-primary" onclick="pfSaveCell()">保存</button>
+    </div>
+  </div>
+</div>
+
 <!-- ====== CONFIRM DIALOG ====== -->
 <div class="confirm-overlay" id="confirmDialog" style="display:none">
   <div class="confirm-box">
@@ -3271,10 +3349,6 @@ let planOrphans = [];   // 隔离区：认不出项目/月份的看板记录（�
 // 只存「人数」一个口径 —— 录得越少，越能每周都录；别的数字进不了这张表。
 function cgBlank(){ return {groups:[], sel:'', seeded:false}; }
 let cg = cgBlank();
-// 绩效评价（v2.80）
-function perfBlank(){ return {cur:'', months:{}}; }
-let perf = perfBlank();
-
 let cgView = 'list';        // list | detail（视图状态不落库，刷新回列表）
 let cgSort = 'num';         // num 按本周人数 / diff 按增减（正的在最上、掉得多的在最上）
 let cgWeekEditId = null;    // 正在改的那一周（空 = 新增）
@@ -3372,9 +3446,9 @@ function loadData(){
   cgHeal();
   // 绩效评价（v2.80）
   const _pfr = rdStore('perf', null);
-  if(_pfr && typeof _pfr==='object' && !Array.isArray(_pfr)) perf = Object.assign(perfBlank(), _pfr);
-  else perf = perfBlank();
-  perfHeal();
+  if(_pfr && typeof _pfr==='object' && !Array.isArray(_pfr)) perf = Object.assign(pfBlank(), _pfr);
+  else perf = pfBlank();
+  pfHeal();
   // 面料库
   const _fb = rdStore('fabric', null);
   if(_fb && typeof _fb==='object' && !Array.isArray(_fb)) fab = Object.assign(fabBlank(), _fb);
@@ -3649,7 +3723,7 @@ function totalItems(){return tasks.length + notes.length + projects.length + das
 
 // Check if sample data exists
 function hasSampleData(){
-  return tasks.some(t=>t._sample) || notes.some(n=>n._sample) || projects.some(p=>p._sample) || dashboard.some(d=>d._sample) || plan.some(p=>p._sample) || expenses.some(e=>e._sample) || claims.some(c=>c._sample) || crmHasSample() || fabHasSample() || expProjHasSample() || ispHasSample() || cgHasSample();
+  return tasks.some(t=>t._sample) || notes.some(n=>n._sample) || projects.some(p=>p._sample) || dashboard.some(d=>d._sample) || plan.some(p=>p._sample) || expenses.some(e=>e._sample) || claims.some(c=>c._sample) || crmHasSample() || fabHasSample() || expProjHasSample() || ispHasSample() || cgHasSample() || pfHasSample();
 }
 
 // Clear sample data
@@ -3670,6 +3744,8 @@ function clearSampleData(){
   inspClearSampleSilent();
   // 客群跟进（v2.75）：只摘没动过的示例客群，改过名 / 录过数的保留
   cgClearSampleSilent();
+  // 绩效评价（v2.80）：只摘没动过的示例月份，自己填过的保留
+  pfClearSampleSilent();
   saveAll();
 }
 
@@ -6803,7 +6879,7 @@ document.querySelectorAll('.modal-overlay').forEach(ov=>{
 // ============================================================
 document.getElementById('btnExportFull').addEventListener('click',(ev)=>{ bkExportFull(!!(ev && ev.shiftKey)); });
 document.getElementById('btnExport').addEventListener('click',()=>{
-  const data = {tasks,notes,projects,dashboard,plan,planGoals,expenses,expProjects,expHandlers,claims,hr,freight,biz,perf,exportedAt:new Date().toISOString()};
+  const data = {tasks,notes,projects,dashboard,plan,planGoals,expenses,expProjects,expHandlers,claims,hr,freight,biz,exportedAt:new Date().toISOString()};
   // 把隔离区的损坏原文一并写进备份文件，任何信息都不会真的丢
   try{
     const corrupt = {};
@@ -6867,7 +6943,7 @@ async function bkFileDataUrl(fid, mem){
   return (g && g.dataUrl) ? g.dataUrl : '';
 }
 function bkSnapshotData(){
-  const data = {tasks,notes,projects,dashboard,plan,planGoals,expenses,expProjects,expHandlers,claims,hr,freight,biz,forecast:fc,crm,fabric:fab,custGroup:cg,perf:perf,
+  const data = {tasks,notes,projects,dashboard,plan,planGoals,expenses,expProjects,expHandlers,claims,hr,freight,biz,forecast:fc,crm,fabric:fab,custGroup:cg, perf,
                 _app:'办公工作台', _version:APP_VERSION, exportedAt:new Date().toISOString()};
   try{
     const corrupt={};
@@ -7165,7 +7241,7 @@ document.getElementById('importFile').addEventListener('change',function(){
 // Clear all data
 document.getElementById('btnClearAll').addEventListener('click',()=>{
   showConfirm('确定要清空所有数据吗？此操作不可恢复！建议先导出备份。', ()=>{
-    tasks = []; notes = []; projects = []; dashboard = []; plan = []; planGoals = {}; expenses = []; claims = []; hr = hrBlank(); biz = bizBlank();
+    tasks = []; notes = []; projects = []; dashboard = []; plan = []; planGoals = {}; expenses = []; claims = []; hr = hrBlank(); biz = bizBlank(); perf = pfBlank();
     saveAll();
     refreshAll();
     showToast('所有数据已清空');
@@ -8052,34 +8128,31 @@ function applyIncoming(data, label){
     if(data.custGroup.seeded) lc.seeded = true;
     cg = lc; cgHeal();
   }
-  // 绩效评价（v2.80）：按月份+周序号合并，本机已填的格子不被外来空值覆盖（只增不减）
-  if(data && data.perf && typeof data.perf==='object'){
-    const lp = (perf && typeof perf==='object' && !Array.isArray(perf)) ? perf : perfBlank();
+  // 绩效评价（v2.80）：按月合并，本机已有的数优先，外来只补空位（只增不减）
+  if(data && data.perf && typeof data.perf==='object' && data.perf.months && typeof data.perf.months==='object'){
+    const lp = (perf && typeof perf==='object') ? perf : pfBlank();
     if(!lp.months || typeof lp.months!=='object') lp.months = {};
-    const im = data.perf.months;
-    if(im && typeof im==='object'){
-      Object.keys(im).forEach(m=>{
-        const mo = im[m];
-        if(!mo || typeof mo!=='object') return;
-        if(!/^\d{4}-\d{2}$/.test(m)) return;
-        if(!lp.months[m] || typeof lp.months[m]!=='object'){
-          lp.months[m] = {weeks:mo.weeks||4, rows:[]}; stat.newFromIncoming++;
+    let _pa = 0;
+    Object.keys(data.perf.months).forEach(k=>{
+      const im = data.perf.months[k];
+      if(!im || typeof im!=='object') return;
+      const lm = lp.months[k];
+      if(!lm){ lp.months[k] = im; _pa += 1; return; }
+      if(!Array.isArray(lm.weeks)) lm.weeks = [];
+      (im.weeks||[]).forEach((iw, i)=>{
+        if(!iw || typeof iw!=='object') return;
+        if(!lm.weeks[i]) lm.weeks[i] = Object.assign({}, iw);
+        else {
+          const lw = lm.weeks[i];
+          Object.keys(iw).forEach(f=>{ if((lw[f]===null || lw[f]===undefined || lw[f]==='') && iw[f]!==null && iw[f]!==undefined && iw[f]!=='') lw[f]=iw[f]; });
         }
-        const lr = lp.months[m];
-        if(lr.weeks==null && mo.weeks) lr.weeks = mo.weeks;
-        if(!Array.isArray(lr.rows)) lr.rows = [];
-        (Array.isArray(mo.rows)?mo.rows:[]).forEach((r,i)=>{
-          if(!r || typeof r!=='object') return;
-          const tr = lr.rows[i] || (lr.rows[i]={});
-          Object.keys(r).forEach(f=>{
-            if(r[f]==='' || r[f]==null) return;
-            if(tr[f]==='' || tr[f]==null){ tr[f]=r[f]; stat.newFromIncoming++; }
-            else stat.kept++;
-          });
-        });
       });
-    }
-    perf = lp; perfHeal();
+      if(!lm.note && im.note) lm.note = im.note;
+      if(im._sample) lm._sample = true;
+    });
+    if(data.perf.seeded) lp.seeded = true;
+    perf = lp; pfHeal();
+    stat.newFromIncoming += _pa;
   }
   saveAll();
   return stat;
@@ -8126,7 +8199,7 @@ function asSnapshot(){
             expProjects:(expProjects||[]).length,
             inspRuns:(insp&&insp.runs?insp.runs.length:0), inspTodos:(insp&&insp.todos?insp.todos.length:0),
             cgGroups:((cg&&cg.groups)||[]).length, cgWeeks:((cg&&cg.groups)||[]).reduce((n,g)=>n+((g.weeks||[]).length),0),
-            perfMonths:((perf&&perf.months)||Object.keys({})).length || 0,
+            perfMonths:Object.keys((perf&&perf.months)||{}).length,
             attachments:attCount},
     tasks:light(tasks), notes:light(notes), projects:light(projects),
     dashboard:dashboard, plan:plan, planGoals:planGoals, expenses:light(expenses), expProjects:expProjects, expHandlers:expHandlers, claims:light(claims), hr:hr, freight:frSyncLight(),
@@ -13963,6 +14036,7 @@ function switchTab(tab){
   // v2.49：经营分析改回内嵌模块 —— 面板自己撑满高度、内部滚，主区这时候不能再自己滚（否则两条滚动条打架）
   const _mc = document.querySelector('.main-content');
   if(_mc) _mc.classList.toggle('biz-mode', tab==='biz');
+  if(tab!=='perf' && document.body.classList.contains('pf-focus')){ document.body.classList.remove('pf-focus'); pfFocus=false; }
   document.querySelectorAll('.nav-item[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===tab));
   document.querySelectorAll('.mnav-item[data-mtab]').forEach(el=>el.classList.toggle('active',el.dataset.mtab===tab));
   document.querySelectorAll('.tab-panel').forEach(el=>el.classList.toggle('active',el.id==='tab-'+tab));
@@ -18173,7 +18247,7 @@ function renderCurrentTab(){
   else if(currentTab==='biz') bizEmbEnter();   // v2.49：内嵌面板懒加载 + 探活
   else if(currentTab==='inspect') renderInspect();   // v2.56：店铺巡检台账
   else if(currentTab==='custgroup') renderCg();      // v2.75：客群跟进（周对比）
-  else if(currentTab==='perf') renderPerf();          // v2.80：绩效评价（外贸销售部）
+  else if(currentTab==='perf') renderPerf();         // v2.80：绩效评价（标准+每周打分+汇总分一张表）
 }
 
 function refreshAll(){
@@ -21041,6 +21115,12 @@ function init(){
     if(cgSeedIfEmpty()) saveAll();
   }
 
+  // 绩效评价（v2.80）：首次进入种一份示例（本月第 1~2 周），顶部「清空示例数据」可一键清
+  if(!localStorage.getItem(STORAGE_PREFIX+'pf_seeded')){
+    localStorage.setItem(STORAGE_PREFIX+'pf_seeded','1');
+    if(pfSeedIfEmpty()) saveAll();
+  }
+
   // Auto-postpone yesterday's tasks
   autoPostpone();
   
@@ -22695,195 +22775,404 @@ document.addEventListener('keydown', function(e){
   if(k){ e.preventDefault(); cgOpenDetail(k); }
 });
 
-
 // ============================================================
-//  绩效评价模块（v2.80）：外贸销售部（不含运营）
-//  4 项权重 40/20/20/20；每周打分×权重=本周单项考核分；
-//  本月各周考核分相加÷本月周数=本月本项考核分；四项相加=本月部门考核分。
+//  绩效评价（v2.80 新增模块）
+//  外贸销售部月度绩效：打分标准 + 每周打分 + 汇总分 在「一张表」里
 //  数据键 perf → localStorage 'perf'（read/write/export/import/sync 五链路已接）
+//  ⚠️ 口径（2026-12-28 绩效会议 / 最终版 Excel）：
+//     本周单项考核分 = 本周打分 × 权重；本月本项考核分 = 各周相加 ÷ 本月周数；
+//     本月部门考核分 = 四项本月考核分相加（0.6~1.2，达标 1.0）。
+//     急速回复 = (朗格斯打分 + 凡适打分) ÷ 2；转化率 = 询盘人数 ÷ 订单个数。
 // ============================================================
-const PF_W = [0.4, 0.2, 0.2, 0.2];
-const PF_NAMES = ['业绩达成', '货损', '急速回复', '转化率'];
-const PF_NOTES = ['每周打分×40%求月均', '总经办评分×20%', '两店均分×20%', '询盘÷订单×20%'];
-const PF_STD = [
-  ['业绩达成', '达成率<80%', '80%~95%', '>95%'],
-  ['货损', '货损率>0.5%', '≤0.5%', '≤0.3%'],
-  ['急速回复', '及时率<95%或超时', '≥95%', '100%无投诉'],
-  ['转化率', '询盘÷订单>12', '8~12', '≤8']
+const PF_ITEMS = [
+  {key:'ach', name:'业绩达成', weight:0.40, desc:'销售业绩达成，按是否完成月目标计算（达成率＝实际 ÷ 目标）',
+   stds:[{c:0.8,t:'达成率 < 80%'},{c:1.0,t:'达成率 80% ~ 95%'},{c:1.2,t:'达成率 > 95%'}]},
+  {key:'loss', name:'货损', weight:0.20, desc:'全流程货损（从生产到销售发生的全部损失），目标 0.5%；每周直接采用总经办全公司评分',
+   stds:[{c:0.8,t:'货损率 > 0.5%'},{c:1.0,t:'货损率 ≤ 0.5%'},{c:1.2,t:'货损率 ≤ 0.3%'}]},
+  {key:'reply', name:'急速回复', weight:0.20, desc:'朗格斯、凡适两店分别打分后取均分：（朗格斯打分 ＋ 凡适打分）÷ 2',
+   stds:[{c:0.8,t:'及时率 < 95% 或超时'},{c:1.0,t:'及时率 ≥ 95%'},{c:1.2,t:'及时率 100% 无投诉'}]},
+  {key:'conv', name:'转化率', weight:0.20, desc:'转化率比值＝询盘人数 ÷ 订单个数（比值越小效率越高）',
+   stds:[{c:0.8,t:'询盘÷订单 > 12'},{c:1.0,t:'询盘÷订单 8 ~ 12'},{c:1.2,t:'询盘÷订单 ≤ 8'}]}
 ];
+const PF_MAX_WEEK = 5;
+const PF_WEEK_CN = ['一','二','三','四','五'];
 
-function perfHeal(){
-  if(!perf || typeof perf!=='object' || Array.isArray(perf)) perf = perfBlank();
-  if(!perf.months || typeof perf.months!=='object' || Array.isArray(perf.months)) perf.months = {};
-  Object.keys(perf.months).forEach(k=>{
-    const mo = perf.months[k];
-    if(!mo || typeof mo!=='object' || Array.isArray(mo)){ perf.months[k] = {weeks:4, rows:[{}, {}, {}, {}]}; return; }
-    mo.weeks = Math.max(1, Math.min(6, Math.round(Number(mo.weeks)||4)));
-    if(!Array.isArray(mo.rows)) mo.rows = [];
-    mo.rows = mo.rows.slice(0,6).map(r=>{
-      const o = (r && typeof r==='object') ? Object.assign({}, r) : {};
-      ['s1','loss','lg','fs','inq','ord','s4'].forEach(f=>{
-        if(o[f]!=='' && o[f]!=null && !isFinite(Number(o[f]))) delete o[f];
-      });
-      return o;
-    });
-    while(mo.rows.length < 6) mo.rows.push({});
-  });
-  if(typeof perf.cur!=='string' || !/^\d{4}-\d{2}$/.test(perf.cur)) perf.cur = todayStr().slice(0,7);
+function pfBlank(){ return {months:{}, cur:'', seeded:false}; }
+let perf = pfBlank();
+let pfFocus = false;
+let pfEdit = null;
+let pfConvTouched = false;
+
+function pfNowMonth(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 }
-function perfMonth(){
-  if(!perf || typeof perf!=='object') perf = perfBlank();
+function pfNum(v){
+  if(v===null || v===undefined || v==='') return null;
+  const n = Number(v);
+  return isFinite(n) ? n : null;
+}
+function pfT(n){
+  if(n===null || n===undefined || n==='') return '';
+  const v = Math.round(Number(n)*100)/100;
+  return isFinite(v) ? String(v) : '';
+}
+function pfClampWc(v){
+  let n = parseInt(v, 10);
+  if(!isFinite(n)) n = 4;
+  return Math.max(1, Math.min(PF_MAX_WEEK, n));
+}
+function pfEnsureMonth(m){
   if(!perf.months || typeof perf.months!=='object') perf.months = {};
-  if(!perf.cur) perf.cur = todayStr().slice(0,7);
-  if(!perf.months[perf.cur] || typeof perf.months[perf.cur]!=='object') perf.months[perf.cur] = {weeks:4, rows:[{}, {}, {}, {}]};
-  const mo = perf.months[perf.cur];
-  mo.weeks = Math.max(1, Math.min(6, Number(mo.weeks)||4));
-  if(!Array.isArray(mo.rows)) mo.rows = [];
-  while(mo.rows.length < 6) mo.rows.push({});
-  return mo;
-}
-function pfNum(v){ return (v==='' || v==null) ? null : (isFinite(Number(v)) ? Number(v) : null); }
-function pfFmt(v, d){ return v==null ? '—' : Number(v).toFixed(d==null?3:d); }
-function perfRowCalc(r){
-  const o = {};
-  o.s1 = pfNum(r.s1); o.loss = pfNum(r.loss); o.lg = pfNum(r.lg); o.fs = pfNum(r.fs);
-  o.inq = pfNum(r.inq); o.ord = pfNum(r.ord); o.s4 = pfNum(r.s4);
-  o.reply = (o.lg!=null && o.fs!=null) ? (o.lg+o.fs)/2 : null;
-  o.rate = (o.inq!=null && o.ord!=null && o.ord>0) ? o.inq/o.ord : null;
-  o.c1 = o.s1!=null ? o.s1*PF_W[0] : null;
-  o.c2 = o.loss!=null ? o.loss*PF_W[1] : null;
-  o.c3 = o.reply!=null ? o.reply*PF_W[2] : null;
-  o.c4 = o.s4!=null ? o.s4*PF_W[3] : null;
-  o.tot = [o.c1,o.c2,o.c3,o.c4].every(x=>x!=null) ? o.c1+o.c2+o.c3+o.c4 : null;
+  let o = perf.months[m];
+  if(!o || typeof o!=='object'){ o = {wc:4, weeks:[], note:''}; perf.months[m] = o; }
+  if(!Array.isArray(o.weeks)) o.weeks = [];
+  o.wc = pfClampWc(o.wc || 4);
+  if(typeof o.note!=='string') o.note = '';
   return o;
 }
-function perfCalc(){
-  const mo = perfMonth(), n = mo.weeks, rows = [];
-  for(let i=0;i<n;i++) rows.push(perfRowCalc(mo.rows[i]||{}));
-  const month = PF_NAMES.map((_,idx)=>{
-    const key = 'c'+(idx+1), vals = rows.map(r=>r[key]).filter(x=>x!=null);
-    return vals.length ? vals.reduce((a,b)=>a+b,0)/n : null;
+function pfMonthLabel(m){
+  const p = String(m||'').split('-');
+  return p.length===2 ? (p[0]+'年'+Number(p[1])+'月') : String(m||'');
+}
+function pfWeek(mo, i){ return (mo && Array.isArray(mo.weeks) && mo.weeks[i] && typeof mo.weeks[i]==='object') ? mo.weeks[i] : null; }
+function pfWeekWritable(mo, i){
+  while(mo.weeks.length <= i) mo.weeks.push({});
+  if(!mo.weeks[i] || typeof mo.weeks[i]!=='object') mo.weeks[i] = {};
+  return mo.weeks[i];
+}
+function pfScore(it, w){
+  if(!w) return null;
+  if(it.key==='ach') return pfNum(w.ach);
+  if(it.key==='loss') return pfNum(w.loss);
+  if(it.key==='reply'){ const a=pfNum(w.rlg), b=pfNum(w.rfs); return (a!==null && b!==null) ? (a+b)/2 : null; }
+  if(it.key==='conv') return pfNum(w.cscore);
+  return null;
+}
+function pfRatio(w){
+  if(!w) return null;
+  const a=pfNum(w.inq), b=pfNum(w.ord);
+  if(a===null || b===null || b<=0) return null;
+  return a/b;
+}
+function pfConvSuggest(r){
+  if(r===null) return null;
+  if(r>12) return 0.8;
+  if(r>=8) return 1.0;
+  return 1.2;
+}
+function pfWeekTotal(w){
+  if(!w) return null;
+  let s=0;
+  for(const it of PF_ITEMS){ const v=pfScore(it,w); if(v===null) return null; s+=v*it.weight; }
+  return s;
+}
+function pfMonthItem(mo, it){
+  const wc = pfClampWc(mo.wc);
+  let sum=0, n=0;
+  (mo.weeks||[]).forEach(w=>{ const v=pfScore(it,w); if(v!==null){ sum+=v*it.weight; n++; } });
+  return n ? sum/wc : null;
+}
+function pfMonthTotal(mo){
+  let s=0;
+  for(const it of PF_ITEMS){ const v=pfMonthItem(mo,it); if(v===null) return null; s+=v; }
+  return s;
+}
+function pfFilledWeeks(mo){
+  let n=0;
+  for(let i=0;i<pfClampWc(mo.wc);i++){ const w=pfWeek(mo,i); if(w && PF_ITEMS.every(it=>pfScore(it,w)!==null)) n++; }
+  return n;
+}
+function pfMarkTouched(mo){ if(mo) mo._touched = true; }
+function pfHasSample(){
+  try{ return Object.keys(perf.months||{}).some(k=>perf.months[k] && perf.months[k]._sample && !perf.months[k]._touched); }catch(e){ return false; }
+}
+function pfClearSampleSilent(){
+  Object.keys(perf.months||{}).forEach(k=>{
+    const o = perf.months[k];
+    if(o && o._sample && !o._touched) delete perf.months[k];
   });
-  const total = month.every(x=>x!=null) ? month.reduce((a,b)=>a+b,0) : null;
-  return {mo, rows, month, total};
+  if(!perf.cur || !perf.months[perf.cur]) perf.cur = pfNowMonth();
 }
-function pfInp(field, i, v){
-  const mo = perfMonth();
-  if(!mo.rows[i]) mo.rows[i] = {};
-  mo.rows[i][field] = (v==='') ? '' : Number(v);
-  pfRecalc(); saveAll();
+function pfClearSample(){
+  pfClearSampleSilent(); saveAll(); renderPerf();
+  showToast('示例数据已清除，你自己填的数一条没动','info');
 }
-function pfSetMonth(m){
-  perf.cur = m; saveAll(); renderPerf();
+function pfSeedIfEmpty(){
+  if(perf.seeded) return 0;
+  perf.seeded = true;
+  if(Object.keys(perf.months||{}).length) return 0;
+  const m = pfNowMonth();
+  perf.cur = m;
+  perf.months[m] = {wc:4, _sample:true, note:'示例数据：看懂后点「清空示例」可一键清掉',
+    weeks:[
+      {ach:1.0, loss:1.0, rlg:1.0, rfs:1.0, inq:60, ord:5, cscore:1.0},
+      {ach:0.8, loss:1.0, rlg:1.0, rfs:0.8, inq:56, ord:4, cscore:0.8}
+    ]};
+  return 1;
 }
-function pfSetWeeks(n){
-  const mo = perfMonth();
-  mo.weeks = Math.max(1, Math.min(6, Math.round(Number(n)||4)));
+function pfHeal(){
+  if(!perf || typeof perf!=='object' || Array.isArray(perf)) perf = pfBlank();
+  if(!perf.months || typeof perf.months!=='object' || Array.isArray(perf.months)) perf.months = {};
+  Object.keys(perf.months).forEach(k=>{
+    const o = perf.months[k];
+    if(!o || typeof o!=='object' || Array.isArray(o)){ delete perf.months[k]; return; }
+    if(!Array.isArray(o.weeks)) o.weeks = [];
+    o.wc = pfClampWc(o.wc || 4);
+    if(typeof o.note!=='string') o.note = '';
+  });
+  if(typeof perf.cur!=='string') perf.cur = '';
+  if(!perf.cur || !perf.months[perf.cur]) perf.cur = pfNowMonth();
+}
+
+function pfCellHtml(it, wi, w){
+  if(it.key==='ach' || it.key==='loss'){
+    const v = pfNum(w ? w[it.key] : null);
+    const warn = (v!==null && (v<0.6 || v>1.2)) ? ' warn' : '';
+    return '<td class="pf-cell" rowspan="3"><input class="pf-in'+warn+'" type="number" inputmode="decimal" step="0.05" min="0" max="2" data-pf-in="'+it.key+'" data-w="'+wi+'" value="'+pfT(v)+'" placeholder="—" title="第'+(wi+1)+'周 '+it.name+'打分（0.6~1.2，达标 1.0）"></td>';
+  }
+  if(it.key==='reply'){
+    const sc = pfScore(it, w);
+    const a = w ? pfNum(w.rlg) : null, b = w ? pfNum(w.rfs) : null;
+    const sub = (a!==null && b!==null) ? ('朗'+pfT(a)+' / 凡'+pfT(b)) : '点此填两店打分';
+    return '<td class="pf-cell" rowspan="3"><button type="button" class="pf-open'+(sc===null?' empty':'')+'" data-pf-open="reply" data-w="'+wi+'" title="第'+(wi+1)+'周 急速回复：点此填朗格斯 / 凡适两店打分"><b>'+(sc===null?'—':pfT(sc))+'</b><span>'+escHtml(sub)+'</span></button></td>';
+  }
+  const sc = pfNum(w ? w.cscore : null);
+  const r = pfRatio(w);
+  const sub = (r!==null) ? ('询'+pfT(w.inq)+'÷单'+pfT(w.ord)+'='+pfT(r)) : '点此填询盘/订单';
+  return '<td class="pf-cell" rowspan="3"><button type="button" class="pf-open'+(sc===null?' empty':'')+'" data-pf-open="conv" data-w="'+wi+'" title="第'+(wi+1)+'周 转化率：点此填询盘人数 / 订单个数"><b>'+(sc===null?'—':pfT(sc))+'</b><span>'+escHtml(sub)+'</span></button></td>';
+}
+
+function renderPerf(){
+  const box = document.getElementById('perfContent');
+  if(!box) return;
+  if(!perf.cur) perf.cur = pfNowMonth();
+  const cur = perf.cur;
+  const mo = pfEnsureMonth(cur);
+  const wc = pfClampWc(mo.wc);
+  const cols = Math.max(4, wc);
+  const sample = !!(mo._sample && !mo._touched);
+  const mt = pfMonthTotal(mo);
+  let h = '';
+  if(sample) h += '<div class="pf-smpbar">🧪 这是<b>示例数据</b>（'+escHtml(pfMonthLabel(cur))+' 已填 2 周），看懂后可以一键清掉；你自己填过的数不会被清。<button class="btn btn-ghost" onclick="pfClearSample()">清空示例</button></div>';
+  h += '<div class="pf-toolbar">'
+     + '<button class="btn btn-ghost btn-sm" onclick="pfStepMonth(-1)">← 上月</button>'
+     + '<input type="month" id="pfMonth" value="'+escAttr(cur)+'" onchange="pfSetMonth(this.value)">'
+     + '<button class="btn btn-ghost btn-sm" onclick="pfStepMonth(1)">下月 →</button>'
+     + '<label>本月周数 <input type="number" id="pfWc" min="1" max="5" value="'+wc+'" onchange="pfSetWc(this.value)"></label>'
+     + '<span class="pf-hint">已填 <b data-pf-filled>'+pfFilledWeeks(mo)+'</b> / '+wc+' 周</span>'
+     + '<span class="sp"></span>'
+     + '<button class="btn btn-ghost btn-sm" onclick="pfClearMonth()">清空本月</button>'
+     + '</div>';
+  h += '<div class="pf-paper" id="pfPaper">';
+  h += '<div class="pf-title">外贸销售部绩效评价 · 月度考核表（不含运营）</div>';
+  h += '<div class="pf-meta"><span>考核月份：<b>'+escHtml(pfMonthLabel(cur))+'</b></span><span>本月周数：<b>'+wc+'</b></span><span>考核部门：<b>外贸销售部</b></span><span class="sp"></span><span>本月部门考核分（绩效系数）：<b data-pf-meta-total>'+(mt===null?'—':mt.toFixed(2))+'</b></span></div>';
+  h += '<div class="pf-tbl-wrap"><table class="pf-tbl" id="pfTbl"><thead><tr>'
+     + '<th class="pf-c-no">序号</th><th class="pf-c-item">考核项目</th><th class="pf-c-desc">考核口径 / 描述</th><th class="pf-c-std">评分标准</th><th class="pf-c-coef">系数</th><th class="pf-c-w">权重</th>';
+  for(let i=0;i<cols;i++) h += '<th class="pf-c-week">第'+PF_WEEK_CN[i]+'周</th>';
+  h += '<th class="pf-c-m">本月考核分</th></tr></thead><tbody>';
+  PF_ITEMS.forEach((it, idx)=>{
+    it.stds.forEach((sd, si)=>{
+      h += '<tr>';
+      if(si===0){
+        h += '<td class="pf-no" rowspan="3">'+(idx+1)+'</td>';
+        h += '<td class="pf-item" rowspan="3">'+it.name+'</td>';
+        h += '<td class="pf-desc" rowspan="3">'+escHtml(it.desc)+'</td>';
+      }
+      h += '<td class="pf-std">'+escHtml(sd.t)+'</td>';
+      h += '<td class="pf-coef">'+sd.c.toFixed(1)+'</td>';
+      if(si===0){
+        h += '<td class="pf-w" rowspan="3">'+Math.round(it.weight*100)+'%</td>';
+        for(let i=0;i<cols;i++) h += pfCellHtml(it, i, pfWeek(mo, i));
+        const mi = pfMonthItem(mo, it);
+        h += '<td class="pf-m" data-pf-mi="'+it.key+'" rowspan="3" title="本月本项考核分 = 各周考核分相加 ÷ 本月周数（'+wc+'）">'+(mi===null?'—':mi.toFixed(2))+'</td>';
+      }
+      h += '</tr>';
+    });
+  });
+  h += '<tr class="pf-total"><td class="pf-total-lbl" colspan="5">合计</td><td>100%</td>';
+  for(let i=0;i<cols;i++){ const t = pfWeekTotal(pfWeek(mo,i)); h += '<td data-pf-wt="'+i+'">'+(t===null?'—':t.toFixed(2))+'</td>'; }
+  h += '<td data-pf-mt>'+(mt===null?'—':mt.toFixed(2))+'</td></tr>';
+  h += '<tr class="pf-note"><td colspan="'+(7+cols)+'">注：① 评分标准为初稿，可按公司口径直接修改；货损直接采用总经办全公司评分。② 本周单项考核分＝本周打分×权重；本月本项考核分＝各周考核分相加÷本月周数；本月部门考核分＝四项本月考核分相加（0.6~1.2，达标 1.0）。③ 急速回复＝（朗格斯打分＋凡适打分）÷2；转化率比值＝询盘人数÷订单个数。</td></tr>';
+  h += '</tbody></table></div>';
+  h += '<div class="pf-foot"><span>本月备注：</span><input type="text" id="pfNote" value="'+escAttr(mo.note||'')+'" placeholder="可留空；会显示在表格下面、截图里" onchange="pfSetNote(this.value)"></div>';
+  h += '</div>';
+  h += '<div class="pf-tip">填法：<b>业绩达成 / 货损</b> 直接点格子里填打分（0.6~1.2，达标 1.0）；<b>急速回复</b> 点格子填朗格斯、凡适两店打分（自动取均分）；<b>转化率</b> 点格子填询盘人数、订单个数（自动算比值并给建议打分，可手改）。填完点右上角「<b>截图模式</b>」只留这张表直接截图，或点「打印 / 存 PDF」。</div>';
+  box.innerHTML = h;
+}
+
+function pfRefreshDerived(){
+  const box = document.getElementById('perfContent');
+  if(!box) return;
+  const mo = pfEnsureMonth(perf.cur);
+  const wc = pfClampWc(mo.wc);
+  const cols = Math.max(4, wc);
+  const mt = pfMonthTotal(mo);
+  PF_ITEMS.forEach(it=>{
+    const el = box.querySelector('[data-pf-mi="'+it.key+'"]');
+    if(el){ const v = pfMonthItem(mo, it); el.textContent = v===null ? '—' : v.toFixed(2); }
+  });
+  for(let i=0;i<cols;i++){
+    const el = box.querySelector('[data-pf-wt="'+i+'"]');
+    if(el){ const v = pfWeekTotal(pfWeek(mo,i)); el.textContent = v===null ? '—' : v.toFixed(2); }
+  }
+  const mtEl = box.querySelector('[data-pf-mt]'); if(mtEl) mtEl.textContent = mt===null ? '—' : mt.toFixed(2);
+  const metaEl = box.querySelector('[data-pf-meta-total]'); if(metaEl) metaEl.textContent = mt===null ? '—' : mt.toFixed(2);
+  const fEl = box.querySelector('[data-pf-filled]'); if(fEl) fEl.textContent = String(pfFilledWeeks(mo));
+  box.querySelectorAll('input[data-pf-in]').forEach(inp=>{
+    const v = pfNum(inp.value);
+    inp.classList.toggle('warn', v!==null && (v<0.6 || v>1.2));
+  });
+}
+
+function pfSetMonth(v){
+  if(!v || !/^\d{4}-\d{2}$/.test(String(v))) return;
+  perf.cur = String(v);
+  pfEnsureMonth(perf.cur);
   saveAll(); renderPerf();
 }
-function pfRecalc(){
-  const d = document.getElementById('perfContent');
-  if(!d) return;
-  const {rows, month, total} = perfCalc();
-  rows.forEach((r,i)=>{
-    const set = (id, txt) => { const el = document.getElementById(id); if(el) el.textContent = txt; };
-    set('pf-r'+i+'-reply', pfFmt(r.reply, 2));
-    set('pf-r'+i+'-rate', pfFmt(r.rate, 1));
-    ['c1','c2','c3','c4','tot'].forEach(k=> set('pf-r'+i+'-'+k, pfFmt(r[k], 3)));
-  });
-  month.forEach((v,k)=>{
-    for(let j=0;j<rows.length;j++){
-      const el = document.getElementById('pf-m'+k+'-w'+j);
-      if(el) el.textContent = pfFmt(rows[j]['c'+(k+1)], 3);
-    }
-    const me = document.getElementById('pf-m'+k+'-tot');
-    if(me) me.textContent = pfFmt(v, 3);
-  });
-  const te = document.getElementById('pf-total');
-  if(te){ te.textContent = pfFmt(total, 3); te.className = (total!=null && total>=1) ? 'pf-ok' : (total!=null ? 'pf-low' : ''); }
-  const mt = document.getElementById('pf-mtot');
-  if(mt) mt.textContent = pfFmt(total, 3);
+function pfStepMonth(d){
+  const p = String(perf.cur || pfNowMonth()).split('-');
+  const dt = new Date(Number(p[0]), Number(p[1])-1+d, 1);
+  pfSetMonth(dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'));
 }
-function perfExportCsv(){
-  const {mo, rows, month, total} = perfCalc();
-  let lines = [];
-  lines.push('外贸销售部绩效评价 · ' + perf.cur + '（本月周数 ' + mo.weeks + '）');
-  lines.push(['考核项目','权重'].concat(rows.map((_,i)=>'第'+(i+1)+'周')).concat(['本月考核分','说明与备注']).join(','));
-  PF_NAMES.forEach((nm,k)=>{
-    lines.push([nm, (PF_W[k]*100)+'%'].concat(rows.map((_,j)=>pfFmt(rows[j]['c'+(k+1)],3)))
-      .concat([pfFmt(month[k],3), PF_NOTES[k]]).join(','));
-  });
-  lines.push(['本月部门考核分','100%'].concat(rows.map(r=>pfFmt(r.tot,3))).concat([pfFmt(total,3),'四项相加']).join(','));
-  lines.push('');
-  lines.push('每周打分明细');
-  lines.push(['周次','业绩达成打分','货损评分','朗格斯打分','凡适打分','急速回复均分','询盘人数','订单个数','转化率(询盘÷订单)','转化率打分'].join(','));
-  rows.forEach((r,i)=>{
-    lines.push(['第'+(i+1)+'周', pfFmt(r.s1,2), pfFmt(r.loss,2), pfFmt(r.lg,2), pfFmt(r.fs,2),
-      pfFmt(r.reply,2), pfFmt(r.inq,0), pfFmt(r.ord,0), pfFmt(r.rate,1), pfFmt(r.s4,2)].join(','));
-  });
-  const blob = new Blob(['\ufeff'+lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
-  bkDownloadBlob(blob, '外贸销售部绩效评价_'+perf.cur+'.csv');
-  showToast('✓ 绩效 CSV 已导出', 'info');
+function pfSetWc(v){
+  const mo = pfEnsureMonth(perf.cur);
+  mo.wc = pfClampWc(v);
+  pfMarkTouched(mo);
+  saveAll(); renderPerf();
 }
-function renderPerf(){
-  const el = document.getElementById('perfContent');
-  if(!el) return;
-  perfHeal();
-  const {mo, rows, month, total} = perfCalc();
-  const mKeys = Object.keys(perf.months).sort().reverse();
-  if(mKeys.indexOf(perf.cur)<0) mKeys.unshift(perf.cur);
-  const opt = m => '<option value="'+m+'"'+(m===perf.cur?' selected':'')+'>'+m+'</option>';
-  let h = '<div class="pf-wrap">';
-  h += '<div class="pf-bar"><label>考核月份</label><select onchange="pfSetMonth(this.value)">'+mKeys.map(opt).join('')+'</select>';
-  h += '<label>本月周数</label><input type="number" min="1" max="6" value="'+mo.weeks+'" onchange="pfSetWeeks(this.value)">';
-  h += '<button class="btn btn-ghost btn-sm" onclick="perfExportCsv()">导出 CSV</button>';
-  h += '<span style="margin-left:auto;font-weight:700;font-size:14px">本月部门考核分：<span id="pf-total" class="'+(total==null?'':(total>=1?'pf-ok':'pf-low'))+'">'+pfFmt(total,3)+'</span></span></div>';
-
-  // 一、月度汇总
-  h += '<div class="pf-sec">一、月度汇总 <small>每周考核分相加 ÷ 本月周数 = 本月本项考核分</small></div>';
-  h += '<table class="pf-tbl"><thead><tr><th>考核项目</th><th>权重</th>';
-  for(let i=0;i<mo.weeks;i++) h += '<th>第'+(i+1)+'周</th>';
-  h += '<th>本月考核分</th><th>说明与备注</th></tr></thead><tbody>';
-  PF_NAMES.forEach((nm,k)=>{
-    h += '<tr><td class="pf-lbl">'+nm+'</td><td>'+(PF_W[k]*100)+'%</td>';
-    for(let j=0;j<mo.weeks;j++) h += '<td class="pf-calc" id="pf-m'+k+'-w'+j+'">'+pfFmt(rows[j]['c'+(k+1)],3)+'</td>';
-    h += '<td class="pf-calc" id="pf-m'+k+'-tot"><b>'+pfFmt(month[k],3)+'</b></td><td style="text-align:left;color:var(--text-secondary)">'+PF_NOTES[k]+'</td></tr>';
+function pfSetNote(v){
+  const mo = pfEnsureMonth(perf.cur);
+  mo.note = String(v||'');
+  pfMarkTouched(mo);
+  saveAll();
+}
+function pfClearMonth(){
+  const cur = perf.cur || pfNowMonth();
+  showConfirm('清空「'+pfMonthLabel(cur)+'」这一整月的打分？清空后不可恢复。', ()=>{
+    perf.months[cur] = {wc:4, weeks:[], note:''};
+    saveAll(); renderPerf(); showToast('已清空 '+pfMonthLabel(cur)+' 的打分','info');
   });
-  h += '<tr class="pf-total"><td class="pf-lbl">本周 / 本月合计</td><td>100%</td>';
-  for(let j=0;j<mo.weeks;j++) h += '<td id="pf-r'+j+'-tot">'+pfFmt(rows[j].tot,3)+'</td>';
-  h += '<td id="pf-mtot">'+pfFmt(total,3)+'</td><td>四项相加</td></tr>';
-  h += '</tbody></table>';
+}
+function pfToggleFocus(){
+  pfFocus = !pfFocus;
+  document.body.classList.toggle('pf-focus', pfFocus);
+}
 
-  // 二、每周打分
-  h += '<div class="pf-sec">二、每周打分 <small>浅蓝格手填，浅灰格自动算；打分 0.8 / 1.0 / 1.2</small></div>';
-  h += '<table class="pf-tbl"><thead><tr>';
-  h += '<th rowspan="2">周次</th><th colspan="1" class="pf-g1">业绩达成</th><th colspan="1" class="pf-g2">货损</th>';
-  h += '<th colspan="3" class="pf-g3">急速回复（两店均分）</th><th colspan="3" class="pf-g4">转化率</th><th colspan="5">每周考核分（打分×权重）</th>';
-  h += '</tr><tr><th>打分<br>40%</th><th>总经办评分<br>20%</th><th>朗格斯<br>打分</th><th>凡适<br>打分</th><th>均分<br>20%</th>';
-  h += '<th>询盘<br>人数</th><th>订单<br>个数</th><th>询盘÷订单</th><th>打分<br>20%</th>';
-  h += '<th>业绩达成</th><th>货损</th><th>急速回复</th><th>转化率</th><th>本周合计</th></tr></thead><tbody>';
-  const inp = (f,i,v) => '<td class="pf-in"><input type="number" step="0.01" min="0" value="'+(v==null||v===''?'':v)+'" oninput="pfInp(\''+f+'\','+i+',this.value)"></td>';
-  for(let i=0;i<mo.weeks;i++){
-    const r = mo.rows[i]||{}, c = rows[i];
-    h += '<tr><td class="pf-lbl">第'+(i+1)+'周</td>';
-    h += inp('s1',i,r.s1) + inp('loss',i,r.loss) + inp('lg',i,r.lg) + inp('fs',i,r.fs);
-    h += '<td class="pf-calc" id="pf-r'+i+'-reply">'+pfFmt(c.reply,2)+'</td>';
-    h += inp('inq',i,r.inq) + inp('ord',i,r.ord);
-    h += '<td class="pf-calc" id="pf-r'+i+'-rate">'+pfFmt(c.rate,1)+'</td>' + inp('s4',i,r.s4);
-    ['c1','c2','c3','c4','tot'].forEach(k=> h += '<td class="pf-calc" id="pf-r'+i+'-'+k+'">'+pfFmt(c[k],3)+'</td>');
-    h += '</tr>';
+function pfOpenCell(kind, wi){
+  const mo = pfEnsureMonth(perf.cur);
+  const w = pfWeek(mo, wi) || {};
+  pfEdit = {kind:kind, w:wi};
+  pfConvTouched = false;
+  const title = document.getElementById('modalPfWeekTitle');
+  const tip = document.getElementById('modalPfWeekTip');
+  const body = document.getElementById('modalPfWeekBody');
+  const wk = '第'+(wi+1)+'周';
+  if(kind==='reply'){
+    title.textContent = wk+' · 急速回复';
+    tip.innerHTML = '朗格斯、凡适两店分别打分（参考 0.6~1.2，达标 1.0），保存后自动取均分：<b>（朗格斯 ＋ 凡适）÷ 2</b>。';
+    body.innerHTML = '<div class="pf-mrow">'
+      + '<div class="form-group"><label>朗格斯打分</label><input type="number" id="pfRlg" inputmode="decimal" step="0.05" min="0" max="2" value="'+pfT(w.rlg)+'" placeholder="如 1.0"></div>'
+      + '<div class="form-group"><label>凡适打分</label><input type="number" id="pfRfs" inputmode="decimal" step="0.05" min="0" max="2" value="'+pfT(w.rfs)+'" placeholder="如 0.8"></div>'
+      + '</div><div class="pf-mcalc" id="pfMcalc">均分：<b>—</b></div>';
+  } else {
+    title.textContent = wk+' · 转化率';
+    tip.innerHTML = '填本周的<b>询盘人数</b>和<b>订单个数</b>，自动算比值（询盘 ÷ 订单）并按标准给出建议打分，也可以手改。';
+    body.innerHTML = '<div class="pf-mrow">'
+      + '<div class="form-group"><label>询盘人数</label><input type="number" id="pfInq" inputmode="numeric" step="1" min="0" value="'+pfT(w.inq)+'" placeholder="如 60"></div>'
+      + '<div class="form-group"><label>订单个数</label><input type="number" id="pfOrd" inputmode="numeric" step="1" min="0" value="'+pfT(w.ord)+'" placeholder="如 5"></div>'
+      + '</div>'
+      + '<div class="pf-mcalc" id="pfMcalc">比值：<b>—</b>　建议打分：<b>—</b></div>'
+      + '<div class="form-group" style="margin-top:12px"><label>转化率打分（0.6 ~ 1.2）</label><input type="number" id="pfCscore" inputmode="decimal" step="0.05" min="0" max="2" value="'+pfT(w.cscore)+'" placeholder="按建议自动填，也可手改"></div>';
   }
-  h += '</tbody></table>';
-
-  // 三、评分标准
-  h += '<div class="pf-sec">三、评分标准 <small>初稿，可按公司口径直接改（改完告知老助同步）</small></div>';
-  h += '<table class="pf-tbl"><thead><tr><th>考核项目</th><th>0.8 分</th><th>1.0 分</th><th>1.2 分</th></tr></thead><tbody>';
-  PF_STD.forEach(row=>{ h += '<tr><td class="pf-lbl">'+row[0]+'</td><td>'+row[1]+'</td><td>'+row[2]+'</td><td>'+row[3]+'</td></tr>'; });
-  h += '</tbody></table>';
-  h += '<p class="pf-note">说明：转化率按「询盘人数 ÷ 订单个数」计算，比值越小效率越高；货损采用总经办统计的全公司货损评分。本月周数默认 4 周，遇上 5 周的月份直接改上面的「本月周数」。</p>';
-  h += '</div>';
-  el.innerHTML = h;
+  document.getElementById('modalPfWeek').style.display = 'flex';
+  pfModalCalc();
 }
+function pfModalCalc(){
+  const box = document.getElementById('pfMcalc');
+  if(!box || !pfEdit) return;
+  if(pfEdit.kind==='reply'){
+    const a = pfNum(document.getElementById('pfRlg').value);
+    const b = pfNum(document.getElementById('pfRfs').value);
+    box.innerHTML = '均分：<b>'+((a!==null && b!==null) ? pfT((a+b)/2) : '—')+'</b>'
+      + ((a!==null && b!==null) ? '　（朗 '+pfT(a)+' ＋ 凡 '+pfT(b)+'）÷ 2' : '　两店都填才出均分');
+  } else {
+    const a = pfNum(document.getElementById('pfInq').value);
+    const b = pfNum(document.getElementById('pfOrd').value);
+    const r = (a!==null && b!==null && b>0) ? a/b : null;
+    const sg = pfConvSuggest(r);
+    if(sg!==null && !pfConvTouched){ const el = document.getElementById('pfCscore'); if(el) el.value = pfT(sg); }
+    box.innerHTML = '比值：<b>'+(r===null?'—':pfT(r))+'</b>　建议打分：<b>'+(sg===null?'—':pfT(sg))+'</b>';
+  }
+}
+function pfSaveCell(){
+  if(!pfEdit) return;
+  const mo = pfEnsureMonth(perf.cur);
+  const w = pfWeekWritable(mo, pfEdit.w);
+  if(pfEdit.kind==='reply'){
+    const a = pfNum(document.getElementById('pfRlg').value);
+    const b = pfNum(document.getElementById('pfRfs').value);
+    if(a===null && b===null){ w.rlg = null; w.rfs = null; }
+    else if(a===null || b===null){ showToast('朗格斯、凡适两店都要填打分，才能算均分','warning'); return; }
+    else { w.rlg = Math.round(a*100)/100; w.rfs = Math.round(b*100)/100; }
+  } else {
+    const a = pfNum(document.getElementById('pfInq').value);
+    const b = pfNum(document.getElementById('pfOrd').value);
+    let cs = pfNum(document.getElementById('pfCscore').value);
+    w.inq = a; w.ord = b;
+    if(cs===null && a!==null && b!==null && b>0) cs = pfConvSuggest(a/b);
+    w.cscore = cs;
+  }
+  pfMarkTouched(mo);
+  saveAll();
+  document.getElementById('modalPfWeek').style.display = 'none';
+  pfEdit = null;
+  renderPerf();
+}
+function pfCloseCell(){
+  document.getElementById('modalPfWeek').style.display = 'none';
+  pfEdit = null;
+}
+
+document.addEventListener('change', function(e){
+  const t = e.target;
+  if(!t || !t.getAttribute) return;
+  const k = t.getAttribute('data-pf-in');
+  if(!k) return;
+  const wi = Number(t.getAttribute('data-w'));
+  if(!isFinite(wi)) return;
+  const mo = pfEnsureMonth(perf.cur);
+  const w = pfWeekWritable(mo, wi);
+  let v = pfNum(t.value);
+  if(v!==null) v = Math.round(v*100)/100;
+  w[k] = v;
+  pfMarkTouched(mo);
+  saveAll();
+  pfRefreshDerived();
+});
+document.addEventListener('click', function(e){
+  const t = e.target;
+  if(!t || !t.closest) return;
+  const btn = t.closest('[data-pf-open]');
+  if(btn){
+    const kind = btn.getAttribute('data-pf-open');
+    const wi = Number(btn.getAttribute('data-w'));
+    if((kind==='reply' || kind==='conv') && isFinite(wi)) pfOpenCell(kind, wi);
+  }
+});
+document.addEventListener('input', function(e){
+  const id = e.target && e.target.id;
+  if(id==='pfCscore'){ pfConvTouched = true; }
+  if(id==='pfRlg' || id==='pfRfs' || id==='pfInq' || id==='pfOrd' || id==='pfCscore') pfModalCalc();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key!=='Escape') return;
+  const mp = document.getElementById('modalPfWeek');
+  if(mp && mp.style.display !== 'none'){ pfCloseCell(); return; }
+  if(pfFocus) pfToggleFocus();
+});
+
 init();
 </script>
 </body>
