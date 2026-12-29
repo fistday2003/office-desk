@@ -2077,7 +2077,7 @@ body.pf-focus .pf-exit{display:block}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.84 · 2026-12-29</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.85 · 2026-12-29</div>
     </div>
   </aside>
 
@@ -3377,7 +3377,7 @@ body.pf-focus .pf-exit{display:block}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.84';
+const APP_VERSION = 'v2.85';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -22821,7 +22821,7 @@ document.addEventListener('keydown', function(e){
 });
 
 // ============================================================
-//  绩效评价（v2.80 新增；v2.84 月度考核表：月内各周在同一张表 + 按月提报归档）
+//  绩效评价（v2.80 新增；v2.84 月度考核表：月内各周在同一张表 + 按月提报归档；v2.85 转化率三档改 3% / 5%）
 //  外贸销售部月绩效：打分标准 + 每周打分 + 本月汇总分 在「一张表」里
 //  一张表 = 一个月的考核表：表头手填「考核月份」；表内每周一列，手填「第几周 / 日期区间」
 //  整月填完点「提报」→ 折叠到页面下方「已提报」可随时查看 → 可「新建表格」填下个月
@@ -22840,7 +22840,7 @@ const PF_ITEMS = [
   {key:'reply', name:'急速回复', weight:0.20, desc:'朗格斯、凡适两店分别打分后取均分：（朗格斯打分 ＋ 凡适打分）÷ 2',
    stds:[{c:0.8,t:'及时率 < 95% 或超时'},{c:1.0,t:'及时率 ≥ 95%'},{c:1.2,t:'及时率 100% 无投诉'}]},
   {key:'conv', name:'转化率', weight:0.20, desc:'转化率＝订单个数 ÷ 询盘人数（百分比，越高越好）；朗格斯、凡适两店分别打分后取均分',
-   stds:[{c:0.8,t:'转化率 < 8%'},{c:1.0,t:'转化率 8% ~ 12%'},{c:1.2,t:'转化率 > 12%'}]}
+   stds:[{c:0.8,t:'转化率 < 3%'},{c:1.0,t:'转化率 3% ~ 5%'},{c:1.2,t:'转化率 > 5%'}]}
 ];
 const PF_MAX_WEEK = 5;
 const PF_WEEK_CN = ['一','二','三','四','五'];
@@ -22927,9 +22927,10 @@ function pfRatio(w, sfx){
   return b/a*100;
 }
 function pfConvSuggest(r){
+  // v2.85：转化率三档 —— < 3% → 0.8；3% ~ 5% → 1.0；> 5% → 1.2
   if(r===null) return null;
-  if(r>12) return 1.2;
-  if(r>=8) return 1.0;
+  if(r>5) return 1.2;
+  if(r>=3) return 1.0;
   return 0.8;
 }
 function pfWeekTotal(w){
