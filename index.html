@@ -1892,7 +1892,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 .pf-foot{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:#475569}
 .pf-foot input{flex:1;padding:5px 8px;font-size:13px}
 .pf-tip{font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.75}
-/* v2.87 月度考核项（老客回购订单个数 / 新客订单个数）：跟周度项一样按行排；v2.88 区间 / 分值表内直接改；v2.90 目标 / 实际 / 打分也搬到表里（不再弹窗） */
+/* v2.87 月度考核项（老客回购订单个数 / 新客订单个数）：跟周度项一样按行排；v2.88 区间 / 分值表内直接改；v2.90 目标 / 实际 / 打分也搬到表里（不再弹窗）；v2.91 列宽可拖动调节 */
 /* v2.88 月度项「评分标准 / 系数」两列改成表里直接编辑（4 档区间下限 / 上限 + 分值），改完联动重算 */
 .pf-tbl td.pf-item-mo{line-height:1.5}
 .pf-mo-tag{display:inline-block;margin-top:3px;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:0 4px;white-space:nowrap}
@@ -1924,6 +1924,14 @@ tr:hover .fr-fwd-acts{opacity:1}
 .pf-in-mo.warn{border-color:#f59e0b;background:#fffbeb}
 .pf-in-mo-sc{width:58px}
 .pf-mo-st{white-space:nowrap}
+/* v2.91 列宽可手动拖动调节：表头右边缘分隔线 */
+.pf-tbl thead th{position:relative}
+.pf-col-rs{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:6;touch-action:none}
+.pf-col-rs::after{content:'';position:absolute;top:16%;bottom:16%;left:3px;width:2px;border-radius:1px;background:transparent;transition:background .12s}
+.pf-col-rs:hover::after,.pf-col-rs.on::after{background:#bfdbfe}
+.pf-tbl.pf-colw thead tr:first-child > th{width:auto}
+body.pf-col-resizing{cursor:col-resize}
+body.pf-col-resizing *{user-select:none!important}
 .pf-mini-ro{cursor:default}
 .pf-oldtag{font-size:11px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:1px 6px}
 /* 截图模式：只留考核表 */
@@ -1949,14 +1957,14 @@ body.pf-focus .pf-exit{display:block}
   .pf-foot{flex-wrap:wrap}
 }
 @media print{
-  .sidebar,.mobile-nav,.page-header,.pf-head,.pf-toolbar,.pf-tip,.pf-smpbar,.pf-exit,.pf-done,.pf-empty,.pf-wk-idle,.toast,.modal-overlay,#banner,.sync-import-bar{display:none!important}
+  .sidebar,.mobile-nav,.page-header,.pf-head,.pf-toolbar,.pf-tip,.pf-smpbar,.pf-exit,.pf-done,.pf-empty,.pf-wk-idle,.toast,.modal-overlay,#banner,.sync-import-bar,.pf-col-rs{display:none!important}
   .app-container{display:block!important}
   .main-content{max-height:none!important;overflow:visible!important;padding:0!important}
   .tab-panel{display:none!important}
   #tab-perf{display:block!important}
   body{background:#fff!important}
   .pf-paper{border:none!important;box-shadow:none!important;padding:0!important}
-  .pf-tbl{min-width:0!important}
+  .pf-tbl{width:100%!important;min-width:0!important}
   @page{size:A4 landscape;margin:8mm}
 }
 </style>
@@ -2128,7 +2136,7 @@ body.pf-focus .pf-exit{display:block}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.90 · 2026-12-31</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.91 · 2026-12-31</div>
     </div>
   </aside>
 
@@ -3428,7 +3436,7 @@ body.pf-focus .pf-exit{display:block}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.90';
+const APP_VERSION = 'v2.91';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -8353,7 +8361,7 @@ function applyIncoming(data, label){
     if(data.custGroup.seeded) lc.seeded = true;
     cg = lc; cgHeal();
   }
-  // 绩效评价（v2.84 起，v2.86 加月度考核项，v2.87 月度项改行式，v2.88 表内直接改区间 / 分值，v2.90 目标 / 实际 / 打分也搬到表里不再弹窗；v2.89 起另加自动每日完整备份）：已提报按 id / 月份 去重合并（本机优先，外来只补没有的）；草稿只补空；兼容旧结构
+  // 绩效评价（v2.84 起，v2.86 加月度考核项，v2.87 月度项改行式，v2.88 表内直接改区间 / 分值，v2.90 目标 / 实际 / 打分也搬到表里不再弹窗，v2.91 列宽可拖动调节；v2.89 起另加自动每日完整备份）：已提报按 id / 月份 去重合并（本机优先，外来只补没有的）；草稿只补空；兼容旧结构
   if(data && data.perf && typeof data.perf==='object'){
     if(!perf || typeof perf !== 'object') perf = pfBlank();
     pfHeal();
@@ -23635,6 +23643,162 @@ function pfPaperHtml(sh, ro){
   return h;
 }
 
+// v2.91：绩效表列宽可手动拖动调节
+// 表头每个格子右边缘有一条看不见的分隔线（.pf-col-rs），按住左右拖即可改这一列的宽度；
+// 宽度用 colgroup 里的 <col> 铺（col 宽 = 这一列实际渲染宽度，表宽 = 各列之和，比外层宽时外层横向滚动），
+// 按「列名」存 localStorage（序号 / 考核项目 / 考核口径 / 评分标准 / 系数 / 权重 / 第N周 / 本月考核分），
+// 编辑表和「已提报」只读表共用一套宽度；双击分隔线恢复这一列的默认宽度。
+const PF_COLW_KEY = 'pfColW_v1';
+const PF_COLW_DEF = { no:38, item:74, desc:168, std:120, coef:48, w:54, m:84, week:94 };
+const PF_COLW_MIN = { no:34, item:48, desc:80, std:64, coef:36, w:40, m:60, week:64 };
+function pfColWLoad(){
+  try{ const o = JSON.parse(localStorage.getItem(PF_COLW_KEY) || '{}'); return (o && typeof o==='object') ? o : {}; }catch(e){ return {}; }
+}
+function pfColWSave(o){ try{ localStorage.setItem(PF_COLW_KEY, JSON.stringify(o)); }catch(e){} }
+function pfColWDef(k){ return k.indexOf('wk') === 0 ? PF_COLW_DEF.week : (PF_COLW_DEF[k] === undefined ? 94 : PF_COLW_DEF[k]); }
+function pfColWMin(k){ return k.indexOf('wk') === 0 ? PF_COLW_MIN.week : (PF_COLW_MIN[k] === undefined ? 48 : PF_COLW_MIN[k]); }
+function pfColWKey(th){
+  const cl = th.classList;
+  if(cl.contains('pf-c-no')) return 'no';
+  if(cl.contains('pf-c-item')) return 'item';
+  if(cl.contains('pf-c-desc')) return 'desc';
+  if(cl.contains('pf-c-std')) return 'std';
+  if(cl.contains('pf-c-coef')) return 'coef';
+  if(cl.contains('pf-c-w')) return 'w';
+  if(cl.contains('pf-c-week')) return 'wk' + (th.getAttribute('data-pf-col') || '0');
+  if(cl.contains('pf-c-m')) return 'm';
+  return '';
+}
+function pfColWHeads(tbl){
+  return Array.prototype.slice.call(tbl.querySelectorAll('thead tr:first-child > th'));
+}
+// 当前真正显示的列（截图模式 / 打印时空周列被 display:none 隐藏，col 要跟着少）
+function pfColWShown(tbl){
+  return pfColWHeads(tbl).filter(function(th){ return th.getClientRects().length > 0; });
+}
+// 把列宽铺到一张表上：getW(列键) → 这一列要多少 px
+function pfColWUse(tbl, getW){
+  const ths = pfColWShown(tbl);
+  if(!ths.length) return 0;
+  let cg = tbl.querySelector('colgroup.pf-cg');
+  if(cg && cg.children.length !== ths.length){ cg.parentNode.removeChild(cg); cg = null; }
+  if(!cg){
+    cg = document.createElement('colgroup');
+    cg.className = 'pf-cg';
+    ths.forEach(function(){ cg.appendChild(document.createElement('col')); });
+    tbl.insertBefore(cg, tbl.firstChild);
+  }
+  const cols = Array.prototype.slice.call(cg.children);
+  let total = 0;
+  ths.forEach(function(th, i){
+    const k = pfColWKey(th); if(!k) return;
+    const w = Math.max(pfColWMin(k), Math.round(getW(k)));
+    if(cols[i]) cols[i].style.width = w + 'px';
+    th.style.width = '';
+    total += w;
+  });
+  tbl.style.width = total + 'px';
+  tbl.style.minWidth = total + 'px';
+  return total;
+}
+// 清掉列宽（回到 CSS 里 100% 自适应）
+function pfColWClear(tbl){
+  tbl.classList.remove('pf-colw');
+  const cg = tbl.querySelector('colgroup.pf-cg');
+  if(cg && cg.parentNode) cg.parentNode.removeChild(cg);
+  tbl.style.width = '';
+  tbl.style.minWidth = '';
+  pfColWHeads(tbl).forEach(function(th){ th.style.width = ''; });
+}
+// 把存下来的宽度铺到每张绩效表（草稿表 + 已提报只读表）
+function pfColWApply(){
+  const box = document.getElementById('perfContent');
+  if(!box) return;
+  const ws = pfColWLoad();
+  const has = Object.keys(ws).some(function(k){ return Number(ws[k]) > 0; });
+  box.querySelectorAll('table.pf-tbl').forEach(function(tbl){
+    if(has){
+      tbl.classList.add('pf-colw');
+      pfColWUse(tbl, function(k){ return Number(ws[k]) > 0 ? Number(ws[k]) : pfColWDef(k); });
+    } else {
+      pfColWClear(tbl);
+    }
+    pfColWBind(tbl);
+  });
+}
+function pfColWBind(tbl){
+  if(tbl.getAttribute('data-pf-colw') === '1') return;
+  tbl.setAttribute('data-pf-colw', '1');
+  pfColWHeads(tbl).forEach(function(th){
+    const k = pfColWKey(th); if(!k) return;
+    if(th.querySelector('.pf-col-rs')) return;
+    const h = document.createElement('span');
+    h.className = 'pf-col-rs';
+    h.setAttribute('data-pf-rs', k);
+    h.title = '按住左右拖动调列宽（双击恢复默认）';
+    th.appendChild(h);
+    h.addEventListener('pointerdown', function(ev){
+      if(ev.pointerType === 'mouse' && ev.button !== 0) return;
+      ev.preventDefault(); ev.stopPropagation();
+      pfColWStart(ev, th, h, tbl, k);
+    });
+    h.addEventListener('dblclick', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      const ws2 = pfColWLoad();
+      delete ws2[k];
+      pfColWSave(ws2);
+      pfColWApply();
+      showToast('这一列已恢复默认宽度', 'info');
+    });
+  });
+}
+function pfColWStart(ev, th, h, tbl, k){
+  const ths = pfColWHeads(tbl);
+  // 先把当前实际渲染宽度冻结成列宽，避免一开拖整表宽度跳变
+  const cur = {};
+  ths.forEach(function(x){
+    const kk = pfColWKey(x); if(!kk) return;
+    const w = Math.round(x.getBoundingClientRect().width);
+    if(w > 0) cur[kk] = w;
+  });
+  const startX = ev.clientX;
+  const startW = cur[k] || pfColWDef(k);
+  const minW = pfColWMin(k);
+  tbl.classList.add('pf-colw');
+  pfColWUse(tbl, function(kk){ return cur[kk] || pfColWDef(kk); });
+  h.classList.add('on');
+  document.body.classList.add('pf-col-resizing');
+  try{ h.setPointerCapture(ev.pointerId); }catch(e){}
+  const move = function(e){
+    let w = Math.round(startW + (e.clientX - startX));
+    if(w < minW) w = minW;
+    if(w > 720) w = 720;
+    if(cur[k] === w) return;
+    cur[k] = w;
+    pfColWUse(tbl, function(kk){ return cur[kk]; });
+  };
+  const up = function(){
+    h.classList.remove('on');
+    document.body.classList.remove('pf-col-resizing');
+    try{ h.releasePointerCapture(ev.pointerId); }catch(e){}
+    h.removeEventListener('pointermove', move);
+    h.removeEventListener('pointerup', up);
+    h.removeEventListener('pointercancel', up);
+    // 落库：把这张表每列当前宽度都记下来（这样草稿表和只读表列宽一致）
+    const ws2 = pfColWLoad();
+    ths.forEach(function(x){
+      const kk = pfColWKey(x); if(!kk) return;
+      const w = Math.round(x.getBoundingClientRect().width);
+      if(w > 0) ws2[kk] = w;
+    });
+    pfColWSave(ws2);
+    pfColWApply();
+  };
+  h.addEventListener('pointermove', move);
+  h.addEventListener('pointerup', up);
+  h.addEventListener('pointercancel', up);
+}
+
 function renderPerf(){
   const box = document.getElementById('perfContent');
   if(!box) return;
@@ -23682,8 +23846,9 @@ function renderPerf(){
     });
     h += '</div>';
   }
-  h += '<div class="pf-tip">填法：<b>一张表 = 一个月</b>。表头手填<b>考核月份</b>；表里每周一列：先<b>选「第几周」</b>、点「<b>填日期</b>」填这一周的日期区间，再填分 —— <b>业绩达成 / 急速回复</b> 格子里有「朗」「凡」两格（两店分别填 0.6~1.2，达标 1.0），下面自动出均分；<b>货损</b> 直接填打分。表格最后两项是<b>月度考核项</b>（<b>老客回购订单个数 / 新客订单个数</b>，各占 10%，4 档区间各占一行）：<b>「评分标准」「系数」两列可直接在表里改</b>（每档 下限 ~ 上限 单 + 分值，改完整个表联动重算）；<b>目标订单数 / 实际订单个数 / 打分</b>也<b>直接在表里填</b>（合并格空间够，不用弹窗）→ 按区间自动打分（可手改，清空恢复自动），代表整月该项分值。整月填完点「<b>提报</b>」→ 整月折叠到页面下方；点右上角「<b>截图模式</b>」只留这张表直接截图（没填的空周自动隐藏），或点「打印 / 存 PDF」。</div>';
+  h += '<div class="pf-tip">填法：<b>一张表 = 一个月</b>。表头手填<b>考核月份</b>；表里每周一列：先<b>选「第几周」</b>、点「<b>填日期</b>」填这一周的日期区间，再填分 —— <b>业绩达成 / 急速回复</b> 格子里有「朗」「凡」两格（两店分别填 0.6~1.2，达标 1.0），下面自动出均分；<b>货损</b> 直接填打分。表格最后两项是<b>月度考核项</b>（<b>老客回购订单个数 / 新客订单个数</b>，各占 10%，4 档区间各占一行）：<b>「评分标准」「系数」两列可直接在表里改</b>（每档 下限 ~ 上限 单 + 分值，改完整个表联动重算）；<b>目标订单数 / 实际订单个数 / 打分</b>也<b>直接在表里填</b>（合并格空间够，不用弹窗）→ 按区间自动打分（可手改，清空恢复自动），代表整月该项分值。整月填完点「<b>提报</b>」→ 整月折叠到页面下方；点右上角「<b>截图模式</b>」只留这张表直接截图（没填的空周自动隐藏），或点「打印 / 存 PDF」。<b>表头每条竖分隔线都能按住左右拖动调列宽</b>（双击分隔线恢复该列默认宽度），调完会自动记住。</div>';
   box.innerHTML = h;
+  pfColWApply();
 }
 
 function pfRefreshDerived(){
@@ -23847,6 +24012,7 @@ function pfToggleFocus(){
   if(!perf.draft && !pfFocus){ showToast('先在表格里填分，再进截图模式','info'); return; }
   pfFocus = !pfFocus;
   document.body.classList.toggle('pf-focus', pfFocus);
+  pfColWApply(); // 空周列隐藏 / 显示后，列宽 colgroup 跟着重铺
 }
 
 // 月度项字段写入（表内弹窗表单与 change / input 事件共用）：返回规范化后的值
