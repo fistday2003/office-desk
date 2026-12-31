@@ -1885,6 +1885,7 @@ tr:hover .fr-fwd-acts{opacity:1}
 .pf-foot input{flex:1;padding:5px 8px;font-size:13px}
 .pf-tip{font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.75}
 /* v2.87 月度考核项（老客回购订单个数 / 新客订单个数）：跟周度项一样按行排 + 弹窗填写 */
+/* v2.88 月度项「评分标准 / 系数」两列改成表里直接编辑（4 档区间下限 / 上限 + 分值），改完联动重算 */
 .pf-tbl td.pf-item-mo{line-height:1.5}
 .pf-mo-tag{display:inline-block;margin-top:3px;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:0 4px;white-space:nowrap}
 .pf-tbl td.pf-mo-std-empty{color:#94a3b8}
@@ -1901,6 +1902,17 @@ tr:hover .fr-fwd-acts{opacity:1}
 .pf-mo-frow{display:flex;align-items:center;gap:4px;font-size:12.5px;color:#334155;padding:3px 0}
 .pf-mo-flbl{display:inline-block;width:46px;font-weight:700;color:#1e3a8a;flex:0 0 auto}
 .pf-mo-frow .pf-in-xs{width:58px}
+/* v2.88 月度项「评分标准 / 系数」两列在表里直接编辑（4 档区间 下限 / 上限 + 分值） */
+.pf-mo-band{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.pf-mo-tilde{color:#64748b;font-weight:700;font-size:12px}
+.pf-mo-unit{color:#475569;font-size:11px;margin-left:1px}
+.pf-in-band{width:34px;padding:2px 1px;text-align:center;font-size:12px;font-weight:700;color:#0f172a;border:1px solid #cbd5e1;border-radius:4px;background:#fff;font-family:inherit}
+.pf-in-band::placeholder{color:#94a3b8;font-weight:600}
+.pf-in-band:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(8,145,178,.15);outline:none}
+.pf-in-band.warn{border-color:#f59e0b;background:#fffbeb}
+.pf-tbl td.pf-mo-std{padding:4px 4px}
+.pf-tbl td.pf-mo-coef{padding:4px 2px}
+.pf-tbl td.pf-mo-coef .pf-in-band{width:36px}
 body.pf-focus .pf-mo-btn{display:none!important}
 .pf-mini-ro{cursor:default}
 .pf-oldtag{font-size:11px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:1px 6px}
@@ -2059,7 +2071,7 @@ body.pf-focus .pf-exit{display:block}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="3.2"/><path d="M2.5 20v-1.4a4.8 4.8 0 014.8-4.8h1.4a4.8 4.8 0 014.8 4.8V20"/><path d="M15.5 20v-6.5M19 20V9M22.5 20v-3.5"/></svg>
         客群跟进
       </button>
-      <button class="nav-item" data-tab="perf" title="绩效评价：外贸销售部月绩效——一张月表含月内各周（打分标准、每周打分、本月考核分同表）；老客回购/新客订单为月度考核项（跟周度项一样按行排，点「填写 / 修改」弹窗填）；每周手填第几周/日期区间，按月提报归档、可截图交总经办">
+      <button class="nav-item" data-tab="perf" title="绩效评价：外贸销售部月绩效——一张月表含月内各周（打分标准、每周打分、本月考核分同表）；老客回购/新客订单为月度考核项（跟周度项一样按行排，「评分标准」「系数」两列直接在表里改区间和分值，点「填写 / 修改」弹窗填目标 / 实际）；每周手填第几周/日期区间，按月提报归档、可截图交总经办">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
         绩效评价
       </button>
@@ -2097,7 +2109,7 @@ body.pf-focus .pf-exit{display:block}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.87 · 2026-12-31</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.88 · 2026-12-31</div>
     </div>
   </aside>
 
@@ -2270,7 +2282,7 @@ body.pf-focus .pf-exit{display:block}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
             绩效评价
           </div>
-          <p class="section-subtitle">外贸销售部月绩效：<b>一张月表 = 一个月，月内各周并排在同一张表里</b>（打分标准 + 每周打分 + 本月考核分）。周度项 <b>业绩达成 / 货损 / 急速回复</b> 按周打分；<b>老客回购订单个数 / 新客订单个数</b> 为月度考核项（跟周度项一样按行排在表里，每月设目标与 4 档区间，月底点「填写 / 修改」弹窗填实际个数自动打分）。表头<b>手动填写考核月份</b>，每周列头<b>手动选「第几周」、填「日期区间」</b>；整月填完点「<b>提报</b>」，提报过的会<b>折叠到页面下方</b>随时查看，提报后可「<b>新建表格</b>」；点「截图模式」只留表格截图，或「打印 / 存 PDF」交总经办。</p>
+          <p class="section-subtitle">外贸销售部月绩效：<b>一张月表 = 一个月，月内各周并排在同一张表里</b>（打分标准 + 每周打分 + 本月考核分）。周度项 <b>业绩达成 / 货损 / 急速回复</b> 按周打分；<b>老客回购订单个数 / 新客订单个数</b> 为月度考核项（跟周度项一样按行排在表里，「评分标准」「系数」两列可直接在表里改 4 档区间和分值，改完整个表联动重算；月底点「填写 / 修改」弹窗填实际个数自动打分）。表头<b>手动填写考核月份</b>，每周列头<b>手动选「第几周」、填「日期区间」</b>；整月填完点「<b>提报</b>」，提报过的会<b>折叠到页面下方</b>随时查看，提报后可「<b>新建表格</b>」；点「截图模式」只留表格截图，或「打印 / 存 PDF」交总经办。</p>
         </div>
         <div class="pf-tools">
           <button class="btn btn-ghost btn-sm" onclick="pfToggleFocus()">截图模式</button>
@@ -3397,7 +3409,7 @@ body.pf-focus .pf-exit{display:block}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.87';
+const APP_VERSION = 'v2.88';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -8190,7 +8202,7 @@ function applyIncoming(data, label){
     if(data.custGroup.seeded) lc.seeded = true;
     cg = lc; cgHeal();
   }
-  // 绩效评价（v2.84 起，v2.86 加月度考核项，v2.87 月度项改行式 + 弹窗填）：已提报按 id / 月份 去重合并（本机优先，外来只补没有的）；草稿只补空；兼容旧结构
+  // 绩效评价（v2.84 起，v2.86 加月度考核项，v2.87 月度项改行式 + 弹窗填，v2.88 表内直接改区间 / 分值）：已提报按 id / 月份 去重合并（本机优先，外来只补没有的）；草稿只补空；兼容旧结构
   if(data && data.perf && typeof data.perf==='object'){
     if(!perf || typeof perf !== 'object') perf = pfBlank();
     pfHeal();
@@ -22847,7 +22859,7 @@ document.addEventListener('keydown', function(e){
 });
 
 // ============================================================
-//  绩效评价（v2.80 新增；v2.84 月度考核表；v2.86 取消转化率，加「老客回购订单个数」「新客订单个数」两项月度考核）
+//  绩效评价（v2.80 新增；v2.84 月度考核表；v2.86 取消转化率，加「老客回购订单个数」「新客订单个数」两项月度考核；v2.87 月度项行式 + 弹窗填；v2.88 月度项区间 / 分值表内直接编辑）
 //  外贸销售部月绩效：打分标准 + 每周打分 + 本月汇总分 在「一张表」里
 //  一张表 = 一个月的考核表：表头手填「考核月份」；表内每周一列，手填「第几周 / 日期区间」
 //  周度项（业绩达成 40% / 货损 20% / 急速回复 20%）按周打分 → 本月本项 = 已填齐各周平均
@@ -23291,7 +23303,20 @@ function pfMoSumHtml(m){
     + '<span class="pf-mo-kv">打分 <b>'+(sc===null?'—':pfT(sc))+'</b>'+(m.manual?'<em class="pf-mo-man">手改</em>':'')+'</span>';
 }
 function pfMoBtnHtml(it){
-  return '<button type="button" class="pf-wk-date pf-mo-btn" data-pf-open="mo" data-k="'+it.key+'" title="点开填写'+escAttr(it.name)+'的目标订单数、4 档区间和实际订单个数（按区间自动打分，可手改）">填写 / 修改</button>';
+  return '<button type="button" class="pf-wk-date pf-mo-btn" data-pf-open="mo" data-k="'+it.key+'" title="点开填写'+escAttr(it.name)+'的目标订单数和实际订单个数（区间 / 分值也能在表里直接改；按区间自动打分，可手改）">填写 / 修改</button>';
+}
+// v2.88：月度项 4 档区间（下限 / 上限）与分值在表里直接编辑（草稿态）；改完由 pfMoSetField + pfRefreshDerived 联动重算
+function pfMoBandEditHtml(it, i, b){
+  const lo=pfNum(b.lo), hi=pfNum(b.hi);
+  return '<span class="pf-mo-band">'
+    + '<input class="pf-in-band" type="number" inputmode="numeric" step="1" min="0" data-pf-mob="'+it.key+'" data-f="lo'+i+'" value="'+pfT(lo)+'" placeholder="下限" title="第'+(i+1)+'档 区间下限（订单个数）">'
+    + '<span class="pf-mo-tilde">~</span>'
+    + '<input class="pf-in-band" type="number" inputmode="numeric" step="1" min="0" data-pf-mob="'+it.key+'" data-f="hi'+i+'" value="'+pfT(hi)+'" placeholder="不限" title="第'+(i+1)+'档 区间上限（留空＝以上不限）">'
+    + '<span class="pf-mo-unit">单</span></span>';
+}
+function pfMoCoefEditHtml(it, i, b){
+  const sv=pfNum(b.s);
+  return '<input class="pf-in-band" type="number" inputmode="decimal" step="0.05" min="0" max="2" data-pf-mob="'+it.key+'" data-f="s'+i+'" value="'+pfT(sv)+'" placeholder="—" title="第'+(i+1)+'档 对应打分（0.6~1.2）">';
 }
 function pfMBlockHtml(sh, it, no, nWk, ro){
   const m = (sh.m && sh.m[it.key]) || pfEmptyM();
@@ -23308,8 +23333,13 @@ function pfMBlockHtml(sh, it, no, nWk, ro){
       h += '<td class="pf-item pf-item-mo" rowspan="'+PF_BANDS+'">'+it.name+'<br><span class="pf-mo-tag">月度考核项</span></td>';
       h += '<td class="pf-desc" rowspan="'+PF_BANDS+'">'+escHtml(it.desc)+'</td>';
     }
-    h += '<td class="pf-std'+(empty?' pf-mo-std-empty':'')+'">'+escHtml(pfMoBandText(b))+'</td>';
-    h += '<td class="pf-coef">'+(sv===null?'—':sv.toFixed(1))+'</td>';
+    if(ro){
+      h += '<td class="pf-std'+(empty?' pf-mo-std-empty':'')+'">'+escHtml(pfMoBandText(b))+'</td>';
+      h += '<td class="pf-coef">'+(sv===null?'—':sv.toFixed(1))+'</td>';
+    } else {
+      h += '<td class="pf-std pf-mo-std">'+pfMoBandEditHtml(it, i, b)+'</td>';
+      h += '<td class="pf-coef pf-mo-coef">'+pfMoCoefEditHtml(it, i, b)+'</td>';
+    }
     if(i===0){
       h += '<td class="pf-w" rowspan="'+PF_BANDS+'">'+Math.round(it.weight*100)+'%</td>';
       h += '<td class="pf-cell pf-mo-cell" colspan="'+nWk+'" rowspan="'+PF_BANDS+'"><div class="pf-mo-sum" data-pf-mo-sum="'+it.key+'">'+pfMoSumHtml(m)
@@ -23423,7 +23453,7 @@ function pfPaperHtml(sh, ro){
   if(isOld){
     h += '<tr class="pf-note"><td colspan="'+colSpan+'">注：① 评分标准为初稿，可按公司口径直接修改；货损直接采用总经办全公司评分。② 本周单项考核分＝本周打分×权重；本周绩效分＝四项本周单项考核分相加；本月本项考核分＝已填齐各周本项考核分的平均，本月绩效考核分＝四项本月考核分相加（0.6~1.2，达标 1.0）。③ 业绩达成、急速回复、转化率均为两店（朗格斯 / 凡适）分别打分后取均分；转化率＝订单个数÷询盘人数（百分比，越高越好）。（此表为 v2.85 及以前提报的旧版考核表，含已取消的转化率考核，按当时口径留档）</td></tr>';
   } else {
-    h += '<tr class="pf-note"><td colspan="'+colSpan+'">注：① 评分标准为初稿，可按公司口径直接修改；货损直接采用总经办全公司评分。② 周度项（业绩达成 40% / 货损 20% / 急速回复 20%）：本周单项考核分＝本周打分×权重；本周绩效分＝三项本周单项考核分相加（满分 0.80）；本月本项考核分＝已填齐各周本项考核分的平均。③ 月度项（老客回购订单个数 10% / 新客订单个数 10%）：每月设定目标订单数、区间及分值，月底点「填写 / 修改」填实际订单个数，按落入的区间打分（打分×权重＝本月考核分，代表整月该项分值）。④ 本月绩效考核分＝三项本月考核分＋两项月度考核分相加（达标 1.00）。⑤ 业绩达成、急速回复为两店（朗格斯 / 凡适）分别打分后取均分。</td></tr>';
+    h += '<tr class="pf-note"><td colspan="'+colSpan+'">注：① 评分标准为初稿，可按公司口径直接修改；货损直接采用总经办全公司评分。② 周度项（业绩达成 40% / 货损 20% / 急速回复 20%）：本周单项考核分＝本周打分×权重；本周绩效分＝三项本周单项考核分相加（满分 0.80）；本月本项考核分＝已填齐各周本项考核分的平均。③ 月度项（老客回购订单个数 10% / 新客订单个数 10%）：每月设定目标订单数、区间及分值 —— 4 档区间（下限 ~ 上限）与分值直接在表里「评分标准」「系数」两列改，改完自动重算；月底点「填写 / 修改」填实际订单个数，按落入的区间打分（打分×权重＝本月考核分，代表整月该项分值）。④ 本月绩效考核分＝三项本月考核分＋两项月度考核分相加（达标 1.00）。⑤ 业绩达成、急速回复为两店（朗格斯 / 凡适）分别打分后取均分。</td></tr>';
   }
   h += '</tbody></table></div>';
   if(ro){
@@ -23482,7 +23512,7 @@ function renderPerf(){
     });
     h += '</div>';
   }
-  h += '<div class="pf-tip">填法：<b>一张表 = 一个月</b>。表头手填<b>考核月份</b>；表里每周一列：先<b>选「第几周」</b>、点「<b>填日期</b>」填这一周的日期区间，再填分 —— <b>业绩达成 / 急速回复</b> 格子里有「朗」「凡」两格（两店分别填 0.6~1.2，达标 1.0），下面自动出均分；<b>货损</b> 直接填打分。表格最后两项是<b>月度考核项</b>（<b>老客回购订单个数 / 新客订单个数</b>，各占 10%，4 档区间各占一行）：<b>点「填写 / 修改」弹出表单</b>填<b>目标订单数</b>、<b>4 档区间</b>（订单个数范围 → 分值）和<b>实际订单个数</b> → 按区间自动打分（可手改，清空恢复自动），代表整月该项分值。整月填完点「<b>提报</b>」→ 整月折叠到页面下方；点右上角「<b>截图模式</b>」只留这张表直接截图（没填的空周自动隐藏），或点「打印 / 存 PDF」。</div>';
+  h += '<div class="pf-tip">填法：<b>一张表 = 一个月</b>。表头手填<b>考核月份</b>；表里每周一列：先<b>选「第几周」</b>、点「<b>填日期</b>」填这一周的日期区间，再填分 —— <b>业绩达成 / 急速回复</b> 格子里有「朗」「凡」两格（两店分别填 0.6~1.2，达标 1.0），下面自动出均分；<b>货损</b> 直接填打分。表格最后两项是<b>月度考核项</b>（<b>老客回购订单个数 / 新客订单个数</b>，各占 10%，4 档区间各占一行）：<b>「评分标准」「系数」两列可直接在表里改</b>（每档 下限 ~ 上限 单 + 分值，改完整个表联动重算）；<b>点「填写 / 修改」弹出表单</b>填<b>目标订单数</b>和<b>实际订单个数</b> → 按区间自动打分（可手改，清空恢复自动），代表整月该项分值。整月填完点「<b>提报</b>」→ 整月折叠到页面下方；点右上角「<b>截图模式</b>」只留这张表直接截图（没填的空周自动隐藏），或点「打印 / 存 PDF」。</div>';
   box.innerHTML = h;
 }
 
@@ -23524,6 +23554,13 @@ function pfRefreshDerived(){
     el.innerHTML = '均 <b>' + (v===null ? '—' : v.toFixed(2)) + '</b>';
   });
   paper.querySelectorAll('input[data-pf-in]').forEach(function(inp){
+    const v = pfNum(inp.value);
+    inp.classList.toggle('warn', v!==null && (v<0.6 || v>1.2));
+  });
+  // v2.88：月度项表内分值输入框（第 N 档 分值）<0.6 或 >1.2 标黄
+  paper.querySelectorAll('input[data-pf-mob]').forEach(function(inp){
+    const f = inp.getAttribute('data-f')||'';
+    if(f.charAt(0)!=='s') return;
     const v = pfNum(inp.value);
     inp.classList.toggle('warn', v!==null && (v<0.6 || v>1.2));
   });
@@ -23693,7 +23730,7 @@ function pfOpenMo(key){
   const tip = document.getElementById('modalPfWeekTip');
   const body = document.getElementById('modalPfWeekBody');
   title.textContent = it.name + ' · 月度考核项';
-  tip.innerHTML = '每月月底打一次分，代表整月该项分值。先定<b>目标订单数</b>和<b>4 档区间</b>（订单个数范围 → 分值，上限留空＝以上不限）；月底填<b>实际订单个数</b> → 按区间<b>自动打分</b>（上下限都含），可手改打分，清空打分恢复自动。';
+  tip.innerHTML = '每月月底打一次分，代表整月该项分值。先定<b>目标订单数</b>和<b>4 档区间</b>（订单个数范围 → 分值，上限留空＝以上不限；表里「评分标准」「系数」两列也能直接改）；月底填<b>实际订单个数</b> → 按区间<b>自动打分</b>（上下限都含），可手改打分，清空打分恢复自动。';
   let h = '<div class="pf-mrow">'
     + '<div class="form-group"><label>目标订单数（单）</label><input type="number" inputmode="numeric" step="1" min="0" id="pfMoTarget" data-pf-mo="'+key+'" data-f="target" value="'+pfT(mo.target)+'" placeholder="目标"></div>'
     + '<div class="form-group"><label>实际订单个数（单）</label><input type="number" inputmode="numeric" step="1" min="0" id="pfMoActual" data-pf-mo="'+key+'" data-f="actual" value="'+pfT(mo.actual)+'" placeholder="实际"></div>'
@@ -23771,6 +23808,21 @@ function pfCloseCell(){
 document.addEventListener('change', function(e){
   const t = e.target;
   if(!t || !t.getAttribute) return;
+  // ---- v2.88：月度项 表内直接改 4 档区间（下限 / 上限）与分值 ----
+  const mbk = t.getAttribute('data-pf-mob');
+  if(mbk){
+    const sh = perf.draft;
+    if(!sh) return;
+    if(!sh.m || typeof sh.m!=='object') sh.m = pfNewMonthItems();
+    const mo = sh.m[mbk] || (sh.m[mbk] = pfEmptyM());
+    const f = t.getAttribute('data-f') || '';
+    const v = pfMoSetField(mo, f, t.value);
+    t.value = (v===null) ? '' : pfT(v);
+    pfMarkTouched(sh);
+    saveAll();
+    pfRefreshDerived();
+    return;
+  }
   // ---- 月度考核项（老客回购 / 新客订单）：区间 / 目标 / 实际 / 打分 ----
   const mok = t.getAttribute('data-pf-mo');
   if(mok){
@@ -23807,6 +23859,18 @@ document.addEventListener('change', function(e){
 document.addEventListener('input', function(e){
   const t = e.target;
   if(!t || !t.getAttribute) return;
+  // v2.88：月度项表内区间 / 分值输入时实时联动（失焦 change 时再落库）
+  const mbk = t.getAttribute('data-pf-mob');
+  if(mbk){
+    const sh = perf.draft;
+    if(!sh) return;
+    if(!sh.m || typeof sh.m!=='object') sh.m = pfNewMonthItems();
+    const mo = sh.m[mbk] || (sh.m[mbk] = pfEmptyM());
+    pfMoSetField(mo, t.getAttribute('data-f')||'', t.value);
+    pfMarkTouched(sh);
+    pfRefreshDerived();
+    return;
+  }
   const mok = t.getAttribute('data-pf-mo');
   if(!mok || !pfEdit || pfEdit.kind!=='mo') return;
   const sh = perf.draft;
