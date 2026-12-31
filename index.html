@@ -1957,6 +1957,99 @@ body.pf-focus .pf-exit{display:block}
   .pf-meta{gap:10px;font-size:12px;padding:6px 8px}
   .pf-foot{flex-wrap:wrap}
 }
+/* ===== 数据看板 v2.94 · 2027 年目标达成（三项目 · 月度/季度/年度 Excel 表） ===== */
+.b27-board{--b27-navy:#1f3864;--b27-navy2:#2f5597;--b27-line:#d3dbe8;--b27-soft:#e6ebf3;--b27-green-bg:#e3f4e8;--b27-green-fg:#157347;--b27-amber-bg:#fff3d6;--b27-amber-fg:#9a6200;--b27-red-bg:#fde8e8;--b27-red-fg:#b42318;--b27-blue-bg:#e7effc;--b27-blue-fg:#1f4e9c}
+.b27-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.b27-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.b27-ctrl-lbl{font-size:12.5px;color:var(--text-secondary)}
+.b27-seg{display:inline-flex;background:#e8edf6;border:1px solid #c9d6ea;border-radius:9px;padding:3px;gap:2px}
+.b27-seg button{border:0;background:transparent;color:#334155;font:inherit;font-size:13px;padding:5px 16px;border-radius:7px;cursor:pointer}
+.b27-seg button:hover{background:rgba(255,255,255,.6)}
+.b27-seg button.on{background:#1f3864;color:#fff;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.b27-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.b27-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.b27-kpi{background:#fff;border:1px solid #dbe2ee;border-radius:12px;padding:13px 15px 12px;box-shadow:0 1px 2px rgba(15,23,42,.04);position:relative;overflow:hidden}
+.b27-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,#2f5597)}
+.b27-kpi.total{background:linear-gradient(180deg,#f4f8ff,#fff);border-color:#c4d4ee}
+.b27-kname{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#334155}
+.b27-kname .dot{width:8px;height:8px;border-radius:50%;background:var(--accent,#2f5597)}
+.b27-kbig{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
+.b27-kbig .pct{font-size:28px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.1}
+.b27-kbig .pct.g{color:var(--b27-green-fg)}
+.b27-kbig .pct.y{color:var(--b27-amber-fg)}
+.b27-kbig .pct.r{color:var(--b27-red-fg)}
+.b27-kbig .pct.b{color:#64748b}
+.b27-kbig .lbl{font-size:11.5px;color:var(--text-secondary)}
+.b27-kmeta{font-size:12px;color:#475569;margin-top:2px;font-variant-numeric:tabular-nums}
+.b27-kbar{position:relative;height:7px;border-radius:4px;background:#e7ecf5;margin-top:9px;overflow:hidden}
+.b27-kbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#4b7fd0,#2f5597)}
+.b27-kfoot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:6px;flex-wrap:wrap}
+.b27-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.b27-pill.g{background:var(--b27-green-bg);color:var(--b27-green-fg)}
+.b27-pill.y{background:var(--b27-amber-bg);color:var(--b27-amber-fg)}
+.b27-pill.r{background:var(--b27-red-bg);color:var(--b27-red-fg)}
+.b27-pill.b{background:var(--b27-blue-bg);color:var(--b27-blue-fg)}
+.b27-card{background:#fff;border:1px solid #d9e0ec;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.04);margin-bottom:14px;overflow:hidden}
+.b27-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--b27-soft);flex-wrap:wrap}
+.b27-card-head h2{margin:0;font-size:15px;font-weight:700;color:var(--b27-navy);display:flex;align-items:center;gap:9px}
+.b27-card-head h2 .no{display:inline-flex;width:22px;height:22px;border-radius:6px;background:var(--b27-navy);color:#fff;font-size:12px;align-items:center;justify-content:center;font-weight:700}
+.b27-hint{font-size:12px;color:var(--text-secondary)}
+.b27-hint b{color:#334155}
+.b27-tbl-wrap{overflow-x:auto}
+table.b27-grid{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:1020px}
+.b27-grid th,.b27-grid td{border:1px solid var(--b27-line);padding:7px 9px;white-space:nowrap}
+.b27-grid thead th{background:var(--b27-navy);color:#fff;font-weight:600;font-size:13px;text-align:center;border-color:#3a5687}
+.b27-grid thead tr.sub th{background:var(--b27-navy2);font-weight:500;font-size:12px;border-color:#3f5d92}
+.b27-grid thead th:first-child{background:#172b4d}
+.b27-grid tbody td{background:#fff;font-size:13px}
+.b27-grid tbody tr:nth-child(even) td{background:#fafbfd}
+.b27-grid td.m{font-weight:600;color:#334155;text-align:center;background:#f4f7fc!important;font-size:12.5px}
+.b27-grid td.act{text-align:right;font-weight:600;position:relative;padding-right:10px}
+.b27-grid td.act .bar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(47,85,151,.16),rgba(47,85,151,.05));pointer-events:none}
+.b27-grid td.act .v{position:relative}
+.b27-grid td.act .t{color:#94a3b8;font-weight:500;font-size:11.5px;margin-left:3px;position:relative}
+.b27-grid td.act .src{font-size:10px;margin-left:2px;color:#b45309;font-weight:700;position:relative}
+.b27-grid td.act.zero{color:#94a3b8;font-weight:500}
+.b27-grid td.act.clickable{cursor:pointer}
+.b27-grid td.act.clickable:hover{background:#eef5ff!important;box-shadow:inset 0 0 0 1px #7fa5d8}
+.b27-grid td.rate{text-align:center}
+.b27-grid tbody tr.sum td{background:#eef3fb!important;font-weight:700;border-top:2px solid #9fb3d4}
+.b27-grid tbody tr.sum td.m{background:#e3ebf8!important;color:var(--b27-navy)}
+.b27-grid tbody tr.sum td.act{color:var(--b27-navy)}
+.b27-grid td.bdg{text-align:center}
+table.b27-grid.year{min-width:920px}
+.b27-grid.year td.num{text-align:right;color:#334155}
+.b27-grid.year td.num.strong{font-weight:700;color:var(--b27-navy)}
+.b27-grid.year td.name{font-weight:700;color:#243b66}
+.b27-grid.year td.name .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.b27-legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:#475569;padding:10px 16px;border-top:1px solid var(--b27-soft);background:#fbfcfe}
+.b27-legend .lg{display:inline-flex;align-items:center;gap:6px}
+.b27-legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.b27-foot{font-size:12px;color:var(--text-secondary);line-height:1.9;padding:2px 4px 0}
+.b27-foot b{color:#334155}
+@media (max-width:1100px){.b27-kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.b27-kpis{grid-template-columns:1fr}}
+/* 2027 看板：预算编辑弹窗 */
+.b27-bdg-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table.b27-bdg-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}
+.b27-bdg-tbl th{background:#eef3fb;color:#1f3864;font-weight:700;font-size:12px;padding:7px 6px;border:1px solid #d3dbe8;white-space:nowrap;text-align:center}
+.b27-bdg-tbl td{padding:4px 5px;border:1px solid #e2e8f0;text-align:center}
+.b27-bdg-tbl td.pj{text-align:left;font-weight:700;color:#243b66;white-space:nowrap;padding:6px 9px;background:#f8fafd}
+.b27-bdg-tbl td.pj .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.b27-bdg-tbl td.sum{font-weight:700;color:#1f3864;background:#eef3fb;white-space:nowrap;padding:6px 9px}
+.b27-bdg-in{width:56px;padding:4px 5px;font-size:12.5px;text-align:right;border-radius:5px}
+.b27-bdg-in:focus{border-color:#2f5597;box-shadow:0 0 0 2px rgba(47,85,151,.15)}
+/* 2026 业绩执行记录（原数据看板折叠到页面下方） */
+.dash-archive{margin-top:18px;background:#fff;border:1px solid #d9e0ec;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.04);overflow:hidden}
+.dash-archive>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 16px;user-select:none}
+.dash-archive>summary::-webkit-details-marker{display:none}
+.dash-archive>summary::before{content:"\25B8";font-size:14px;color:#1f3864;transition:transform .15s}
+.dash-archive[open]>summary::before{transform:rotate(90deg)}
+.dash-archive-ttl{font-size:15px;font-weight:700;color:#1f3864}
+.dash-archive-sub{font-size:12px;color:var(--text-secondary)}
+.dash-archive-body{padding:14px 16px 16px;border-top:1px solid #e6ebf3}
+.dash-archive-h{font-size:14px;font-weight:700;color:#334155}
+
 @media print{
   .sidebar,.mobile-nav,.page-header,.pf-head,.pf-toolbar,.pf-tip,.pf-smpbar,.pf-exit,.pf-done,.pf-empty,.pf-wk-idle,.toast,.modal-overlay,#banner,.sync-import-bar,.pf-col-rs{display:none!important}
   .app-container{display:block!important}
@@ -2137,7 +2230,7 @@ body.pf-focus .pf-exit{display:block}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
         清空所有数据
       </button>
-      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.93 · 2026-12-31</div>
+      <div style="padding:8px 0 2px;text-align:center;font-size:11px;color:var(--text-muted)">版本 v2.94 · 2026-12-31</div>
     </div>
   </aside>
 
@@ -2216,16 +2309,24 @@ body.pf-focus .pf-exit{display:block}
 
     <!-- TAB: 数据看板 -->
     <div class="tab-panel" id="tab-data">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
-          数据看板 · 月度销售计划 vs 实际完成
-        </div>
-        <span class="dm-sub" id="planSyncHint"></span>
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+        数据看板 · 2027 年目标达成
       </div>
-      <p class="section-subtitle">按「<b>项目 × 业务员 × 月份</b>」跟踪<b>计划金额</b>与<b>实际金额</b>（<b>金额统一按人民币 ¥ 显示</b>，按 1 美元 ≈ 6.8 元估算）。表格分<b>朗格斯 / 凡适 / 全公司总览</b>三块上下排列，带<b>月合计 / 季度合计 / 年合计 / 项目合计</b>。<br><b>计划口径</b>：月 / 季度 / 年度 / 项目 / 全公司的计划都是<b>手填总数</b>（格子里带「总」标记，点一下就能填，不会把个人计划累加成总数）；<b>实际完成永远是相关人员相加</b>。实际金额可从「经营分析」的收款流水一键抓取，也可以手工填写——底色和角标区分来源（⚡ 自动 / ✎ 手工）。</p>
-      <div id="dashContent"></div>
-      <input type="file" id="planImportInput" accept=".json,.csv,.txt" style="display:none" onchange="handlePlanImport()">
+      <p class="section-subtitle">按 <b>朗格斯 / 凡适 / 朗丰</b> 三个项目，看 <b>月度 / 季度 / 年度</b> 的<b>实际完成 vs 预算目标</b>（Excel 表格式，单位：万元）。<b>预算</b>＝《外贸组 2027 年目标明细》保底 / 基础 / 冲刺三档，点「<b>编辑预算</b>」可改；<b>实际</b>＝自动汇总收款流水（朗格斯 / 凡适），<b>朗丰</b>或要手工覆盖的月份<b>点格子直接填</b>。完成率按右上角所选口径对照。<br>页面最下方折叠保留「<b>2026 年业绩执行记录</b>」（原数据看板：按项目 × 业务员 × 月份，录入 / 导入 / 导出 / 曲线都在里面）。</p>
+      <div id="b27Content"></div>
+      <details class="dash-archive" id="dashArchive">
+        <summary><span class="dash-archive-ttl">2026 年业绩执行记录</span><span class="dash-archive-sub">原数据看板 · 按项目 × 业务员 × 月份 · 点这里展开 / 收起</span></summary>
+        <div class="dash-archive-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+            <div class="dash-archive-h">数据看板 · 月度销售计划 vs 实际完成</div>
+            <span class="dm-sub" id="planSyncHint"></span>
+          </div>
+          <p class="section-subtitle">按「<b>项目 × 业务员 × 月份</b>」跟踪<b>计划金额</b>与<b>实际金额</b>（<b>金额统一按人民币 ¥ 显示</b>，按 1 美元 ≈ 6.8 元估算）。表格分<b>朗格斯 / 凡适 / 全公司总览</b>三块上下排列，带<b>月合计 / 季度合计 / 年合计 / 项目合计</b>。<br><b>计划口径</b>：月 / 季度 / 年度 / 项目 / 全公司的计划都是<b>手填总数</b>（格子里带「总」标记，点一下就能填，不会把个人计划累加成总数）；<b>实际完成永远是相关人员相加</b>。实际金额可从「经营分析」的收款流水一键抓取，也可以手工填写——底色和角标区分来源（⚡ 自动 / ✎ 手工）。</p>
+          <div id="dashContent"></div>
+          <input type="file" id="planImportInput" accept=".json,.csv,.txt" style="display:none" onchange="handlePlanImport()">
+        </div>
+      </details>
     </div>
 
 
@@ -3327,6 +3428,47 @@ body.pf-focus .pf-exit{display:block}
   </div>
 </div>
 
+<!-- ====== 2027 看板：编辑预算（v2.94） ====== -->
+<div class="modal-overlay" id="modalB27Bdg" style="display:none">
+  <div class="modal" style="width:min(1120px,96vw);max-width:1120px">
+    <h3 id="modalB27BdgTitle">编辑 2027 年预算（万元）</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+      <div class="form-group" style="flex:0 1 180px"><label>预算档位</label>
+        <select id="b27BdgTier" onchange="b27BdgTierChange()">
+          <option value="baodi">保底</option>
+          <option value="jichu">基础</option>
+          <option value="chongci">冲刺</option>
+        </select>
+      </div>
+      <div style="flex:1 1 260px;font-size:12px;color:var(--text-secondary);line-height:1.7;padding-bottom:6px">每月填一个数（单位：<b>万元</b>，可带小数，留空按 0 算）。一次改一个档位，三档分别保存；改完月度 / 季度 / 年度表和 KPI 卡一起重算。</div>
+    </div>
+    <div class="b27-bdg-wrap" id="b27BdgBody"></div>
+    <div class="modal-actions" style="margin-top:14px">
+      <button class="btn" style="margin-right:auto;color:var(--danger)" onclick="b27ResetBudget()">恢复默认（2027目标明细）</button>
+      <button class="btn" onclick="closeModal('modalB27Bdg')">取消</button>
+      <button class="btn btn-primary" onclick="b27SaveBudget()">保存预算</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 2027 看板：录入实际（v2.94） ====== -->
+<div class="modal-overlay" id="modalB27Act" style="display:none">
+  <div class="modal">
+    <h3 id="modalB27ActTitle">录入实际完成（万元）</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="form-group" style="flex:1 1 140px"><label>项目</label><select id="b27ActProj" onchange="b27ActRefresh()"></select></div>
+      <div class="form-group" style="flex:1 1 110px"><label>月份</label><select id="b27ActMonth" onchange="b27ActRefresh()"></select></div>
+    </div>
+    <div class="form-group"><label>实际完成（万元）</label><input type="number" id="b27ActVal" step="0.1" inputmode="decimal" placeholder="例如 38.5"></div>
+    <div id="b27ActHint" style="font-size:12px;color:var(--text-secondary);line-height:1.8;background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:9px 11px;margin-bottom:12px"></div>
+    <div class="modal-actions">
+      <button class="btn" id="btnB27ActAuto" style="margin-right:auto" onclick="b27ClearActual()">恢复自动 / 清空</button>
+      <button class="btn" onclick="closeModal('modalB27Act')">取消</button>
+      <button class="btn btn-primary" onclick="b27SaveActual()">保存</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modalGoal" style="display:none">
   <div class="modal">
     <h3 id="modalGoalTitle">填写总计划</h3>
@@ -3437,7 +3579,7 @@ body.pf-focus .pf-exit{display:block}
 //  DATA LAYER
 // ============================================================
 const STORAGE_PREFIX = 'wb_office_';
-const APP_VERSION = 'v2.93';
+const APP_VERSION = 'v2.94';
 let tasks = [];
 let notes = [];
 let projects = [];
@@ -3993,7 +4135,7 @@ function planGoalSet(level,period,project,amt,qty,note){
   planInvalidateAuto();
   saveAll();
 }
-function planGoalCount(){ return Object.keys(planGoals||{}).length; }
+function planGoalCount(){ return Object.keys(planGoals||{}).filter(k=>String(k).charAt(0)!=='_').length; }
 // 层级中文名（用于弹窗标题 / 说明）
 function planLevelName(lv){ return lv==='M'?'月度':(lv==='Q'?'季度':'年度'); }
 function planPeriodName(lv,period){
@@ -4540,8 +4682,341 @@ function planChartSvg(months, kind, series){
   s+='</svg>';
   return s;
 }
+// ============================================================
+//  数据看板 v2.94 · 2027 年目标达成（三项目 · 月度 / 季度 / 年度 Excel 表）
+//  预算：《外贸组 2027 年目标明细》保底 / 基础 / 冲刺 三档 × 1~12 月（单位：万元，可改）
+//  配置存 planGoals.__b27：跟着 planGoals 走 备份 / 导入 / 同步 全链路，不新增存储键
+//  实际：朗格斯 / 凡适 自动汇总 plan 明细（人民币）；朗丰 及手工覆盖按月存 __b27.actual
+// ============================================================
+const B27_YEAR = 2027;
+const B27_PROJECTS = [
+  { key:'lg', name:'朗格斯', color:'#2f5597', planKey:'langges' },
+  { key:'fs', name:'凡适',   color:'#0f8a6d', planKey:'fansi' },
+  { key:'lf', name:'朗丰',   color:'#c47a12', planKey:'' }
+];
+const B27_TIERS = [['baodi','保底'],['jichu','基础'],['chongci','冲刺']];
+const B27_BUDGET_DEF = {
+  lg:{ baodi:[36,27,45,44.1,38.7,47.7,44.1,49.5,61.2,56.7,61.2,64.8],
+       jichu:[40,30,50,49,43,53,49,55,68,63,68,72],
+       chongci:[44,33,55,53.9,47.3,58.3,53.9,60.5,74.8,69.3,74.8,79.2] },
+  fs:{ baodi:[9.9,8.1,15.3,15.3,13.5,19.8,18,22.5,28.8,25.2,26.1,31.5],
+       jichu:[11,9,17,17,15,22,20,25,32,28,29,35],
+       chongci:[12.1,9.9,18.7,18.7,16.5,24.2,22,27.5,35.2,30.8,31.9,38.5] },
+  lf:{ baodi:[0,0,0,0.9,0.9,2.7,3.6,4.5,7.2,7.2,9,9],
+       jichu:[0,0,0,1,1,3,4,5,8,8,10,10],
+       chongci:[0,0,0,1.1,1.1,3.3,4.4,5.5,8.8,8.8,11,11] }
+};
+let b27BdgTier = 'jichu';
+function b27sum(a){ return (a||[]).reduce((x,y)=>x+dNum(y),0); }
+function b27q(a,i){ return b27sum((a||[]).slice(i*3,i*3+3)); }
+function b27Fmt(v){ return (Math.round(dNum(v)*10)/10).toFixed(1); }
+function b27Pct(act,tgt){ return tgt>0 ? act/tgt : null; }
+function b27Cls(p){ return p===null ? 'b' : (p>=1 ? 'g' : (p>=0.8 ? 'y' : 'r')); }
+function b27PctTxt(p){ return p===null ? '—' : Math.round(p*100)+'%'; }
+function b27Pill(p){ return '<span class="b27-pill '+b27Cls(p)+'">'+b27PctTxt(p)+'</span>'; }
+function b27TierName(k){ for(let i=0;i<B27_TIERS.length;i++){ if(B27_TIERS[i][0]===k) return B27_TIERS[i][1]; } return '基础'; }
+function b27Level(act,bd,jc,cc){
+  if(!(bd>0) && !(jc>0) && !(cc>0)) return {lvl:'未设目标', lv:'—', cls:'b'};
+  if(!(act>0)) return {lvl:'尚无实际', lv:'—', cls:'b'};
+  if(act>=cc) return {lvl:'完成冲刺', lv:'1.2', cls:'g'};
+  if(act>=jc) return {lvl:'基础~冲刺', lv:'1.0', cls:'b'};
+  if(act>=bd) return {lvl:'保底~基础', lv:'0.8', cls:'y'};
+  return {lvl:'低于保底', lv:'0.6', cls:'r'};
+}
+function b27Cfg(){
+  if(!planGoals || typeof planGoals!=='object') planGoals={};
+  let c=planGoals.__b27;
+  if(!c || typeof c!=='object' || Array.isArray(c)) c={};
+  if(c.basis!=='baodi' && c.basis!=='jichu' && c.basis!=='chongci') c.basis='jichu';
+  if(!c.budget || typeof c.budget!=='object' || Array.isArray(c.budget)) c.budget={};
+  if(!c.actual || typeof c.actual!=='object' || Array.isArray(c.actual)) c.actual={};
+  planGoals.__b27=c;
+  return c;
+}
+function b27Basis(){ return b27Cfg().basis; }
+function b27BudgetArr(pk,tier){
+  const c=b27Cfg();
+  const src=(c.budget[pk] && Array.isArray(c.budget[pk][tier]) && c.budget[pk][tier].length===12) ? c.budget[pk][tier] : (((B27_BUDGET_DEF[pk]||{})[tier])||[]);
+  const out=[]; for(let i=0;i<12;i++) out.push(dNum(src[i]));
+  return out;
+}
+function b27AutoActual(pk,m){   // 自动实际（万元）：来自 plan 明细（内部美元 → 人民币）
+  const p=B27_PROJECTS.find(x=>x.key===pk);
+  if(!p || !p.planKey) return null;
+  const ym=B27_YEAR+'-'+String(m+1).padStart(2,'0');
+  let usd=0, n=0;
+  plan.forEach(r=>{ if(r && r.month===ym && r.project===p.planKey){ usd+=dNum(r.actual); n++; } });
+  return { v:usd2cny(usd)/10000, n:n };
+}
+function b27ActualOf(pk,m){
+  const k=pk+'|'+m;
+  const ov=b27Cfg().actual[k];
+  if(ov!==undefined && ov!==null && ov!=='') return { v:dNum(ov), src:'manual' };
+  const a=b27AutoActual(pk,m);
+  if(a) return { v:a.v, src:'auto' };
+  return { v:0, src:'none' };
+}
+function b27TableHtml(rows,firstCol){
+  const heads=B27_PROJECTS.map(p=>p.name).concat(['合计']);
+  let h1='<tr><th rowspan="2">'+firstCol+'</th>'+heads.map(n=>'<th colspan="2">'+escHtml(n)+'</th>').join('')+'</tr>';
+  let h2='<tr>'+heads.map(()=>'<th class="sub">实际 / 目标</th><th class="sub">完成率</th>').join('')+'</tr>';
+  let body=rows.map(r=>{
+    let tds='<td class="m">'+escHtml(r.label)+'</td>';
+    r.cells.forEach(c=>{
+      const p=b27Pct(c.act,c.tgt);
+      const w=p===null ? 0 : Math.min(p,1)*100;
+      const zero=c.act===0;
+      const click=c.click ? (' onclick="'+escAttr(c.click)+'" title="点击填写 / 修改实际（万元）"') : '';
+      tds+='<td class="act'+(zero?' zero':'')+(c.click?' clickable':'')+'"'+click+'>'
+          +(w>0?'<span class="bar" style="width:'+w.toFixed(1)+'%"></span>':'')
+          +'<span class="v">'+b27Fmt(c.act)+'</span>'
+          +(c.man?'<span class="src" title="手工填写">✎</span>':'')
+          +'<span class="t">/ '+b27Fmt(c.tgt)+'</span></td>';
+      tds+='<td class="rate">'+b27Pill(p)+'</td>';
+    });
+    return '<tr'+(r.sum?' class="sum"':'')+'>'+tds+'</tr>';
+  }).join('');
+  return '<table class="b27-grid"><thead>'+h1+h2+'</thead><tbody>'+body+'</tbody></table>';
+}
+function b27Render(){
+  const box=document.getElementById('b27Content'); if(!box) return;
+  const basis=b27Basis();
+  const bd={}, ac={};
+  B27_PROJECTS.forEach(p=>{
+    bd[p.key]=b27BudgetArr(p.key,basis);
+    ac[p.key]=[]; for(let m=0;m<12;m++) ac[p.key].push(b27ActualOf(p.key,m));
+  });
+  const totAc=m=>B27_PROJECTS.reduce((a,p)=>a+ac[p.key][m].v,0);
+  const totBd=m=>B27_PROJECTS.reduce((a,p)=>a+bd[p.key][m],0);
+  let html='<div class="b27-board">';
+  // 工具条：口径切换 + 编辑预算 / 录入实际
+  html+='<div class="b27-toolbar"><div class="b27-ctrl"><span class="b27-ctrl-lbl">完成率对照口径</span><div class="b27-seg">'
+      + B27_TIERS.map(t=>'<button type="button" class="'+(t[0]===basis?'on':'')+'" onclick="b27SetBasis(\''+t[0]+'\')">'+t[1]+'</button>').join('')
+      + '</div></div><div class="b27-tools">'
+      + '<button type="button" class="btn" onclick="b27OpenBudget()">编辑预算</button>'
+      + '<button type="button" class="btn" onclick="b27OpenActual()">录入实际</button>'
+      + '</div></div>';
+  // KPI 卡
+  const kRows=B27_PROJECTS.map(p=>({
+    name:p.name, color:p.color,
+    actual:b27sum(ac[p.key].map(x=>x.v)),
+    target:b27sum(bd[p.key]),
+    bd:b27sum(b27BudgetArr(p.key,'baodi')),
+    jc:b27sum(b27BudgetArr(p.key,'jichu')),
+    cc:b27sum(b27BudgetArr(p.key,'chongci'))
+  }));
+  kRows.push({
+    name:'合计', color:'#1f3864',
+    actual:kRows.reduce((a,r)=>a+r.actual,0),
+    target:kRows.reduce((a,r)=>a+r.target,0),
+    bd:kRows.reduce((a,r)=>a+r.bd,0),
+    jc:kRows.reduce((a,r)=>a+r.jc,0),
+    cc:kRows.reduce((a,r)=>a+r.cc,0),
+    total:true
+  });
+  html+='<div class="b27-kpis">';
+  kRows.forEach(r=>{
+    const p=b27Pct(r.actual,r.target);
+    const w=p===null ? 0 : Math.min(p,1)*100;
+    const lv=b27Level(r.actual,r.bd,r.jc,r.cc);
+    html+='<div class="b27-kpi'+(r.total?' total':'')+'" style="--accent:'+r.color+'">'
+        + '<div class="b27-kname"><span class="dot"></span>'+escHtml(r.name)+'</div>'
+        + '<div class="b27-kbig"><span class="pct '+b27Cls(p)+'">'+b27PctTxt(p)+'</span><span class="lbl">完成率（对'+b27TierName(basis)+'）</span></div>'
+        + '<div class="b27-kmeta">实际 '+b27Fmt(r.actual)+' 万 / 目标 '+b27Fmt(r.target)+' 万</div>'
+        + '<div class="b27-kbar"><i style="width:'+w.toFixed(1)+'%"></i></div>'
+        + '<div class="b27-kfoot"><span class="b27-hint">年度目标 '+b27Fmt(r.target)+' 万（'+b27TierName(basis)+'）</span>'
+        + '<span class="b27-pill '+lv.cls+'">'+lv.lvl+' · '+lv.lv+'</span></div>'
+        + '</div>';
+  });
+  html+='</div>';
+  // 1 月度
+  const mRows=[];
+  for(let m=0;m<12;m++){
+    const cells=B27_PROJECTS.map(p=>({ act:ac[p.key][m].v, tgt:bd[p.key][m], man:ac[p.key][m].src==='manual', click:"b27OpenActual('"+p.key+"',"+m+")" }));
+    cells.push({ act:totAc(m), tgt:totBd(m) });
+    mRows.push({ label:(m+1)+'月', cells:cells });
+  }
+  const yCells=B27_PROJECTS.map(p=>({ act:b27sum(ac[p.key].map(x=>x.v)), tgt:b27sum(bd[p.key]) }));
+  yCells.push({ act:mRows.reduce((a,r)=>a+r.cells[r.cells.length-1].act,0), tgt:mRows.reduce((a,r)=>a+r.cells[r.cells.length-1].tgt,0) });
+  mRows.push({ label:'全年合计', cells:yCells, sum:true });
+  html+='<section class="b27-card"><div class="b27-card-head"><h2><span class="no">1</span>月度完成情况</h2>'
+      + '<span class="b27-hint">每格：<b>实际 / 目标（万元）</b> ＋ <b>完成率</b>（对照 <b>'+b27TierName(basis)+'</b>预算）；格内底色条＝完成进度；点实际格可填 / 改</span></div>'
+      + '<div class="b27-tbl-wrap">'+b27TableHtml(mRows,'月份')+'</div></section>';
+  // 2 季度
+  const qRows=[];
+  for(let i=0;i<4;i++){
+    const cells=B27_PROJECTS.map(p=>({ act:b27q(ac[p.key].map(x=>x.v),i), tgt:b27q(bd[p.key],i) }));
+    cells.push({ act:B27_PROJECTS.reduce((a,p)=>a+b27q(ac[p.key].map(x=>x.v),i),0), tgt:B27_PROJECTS.reduce((a,p)=>a+b27q(bd[p.key],i),0) });
+    qRows.push({ label:'Q'+(i+1), cells:cells });
+  }
+  const qyCells=B27_PROJECTS.map(p=>({ act:b27sum(ac[p.key].map(x=>x.v)), tgt:b27sum(bd[p.key]) }));
+  qyCells.push({ act:qRows.reduce((a,r)=>a+r.cells[r.cells.length-1].act,0), tgt:qRows.reduce((a,r)=>a+r.cells[r.cells.length-1].tgt,0) });
+  qRows.push({ label:'全年合计', cells:qyCells, sum:true });
+  html+='<section class="b27-card"><div class="b27-card-head"><h2><span class="no">2</span>季度完成情况</h2>'
+      + '<span class="b27-hint">每季度 = 该季 3 个月相加；对照 <b>'+b27TierName(basis)+'</b>预算</span></div>'
+      + '<div class="b27-tbl-wrap">'+b27TableHtml(qRows,'季度')+'</div></section>';
+  // 3 年度
+  const yList=B27_PROJECTS.map(p=>({
+    name:p.name, color:p.color,
+    bd:b27sum(b27BudgetArr(p.key,'baodi')), jc:b27sum(b27BudgetArr(p.key,'jichu')), cc:b27sum(b27BudgetArr(p.key,'chongci')),
+    act:b27sum(ac[p.key].map(x=>x.v)), tgt:b27sum(bd[p.key])
+  }));
+  yList.push({
+    name:'合计', color:'#1f3864',
+    bd:yList.reduce((a,r)=>a+r.bd,0), jc:yList.reduce((a,r)=>a+r.jc,0), cc:yList.reduce((a,r)=>a+r.cc,0),
+    act:yList.reduce((a,r)=>a+r.act,0), tgt:yList.reduce((a,r)=>a+r.tgt,0), sum:true
+  });
+  let yh='<tr><th>项目</th><th>保底预算</th><th>基础预算</th><th>冲刺预算</th><th>全年实际</th><th>完成率（对'+b27TierName(basis)+'）</th><th>达成档位</th><th>绩效分</th></tr>';
+  let yb=yList.map(r=>{
+    const p=b27Pct(r.act,r.tgt);
+    const lv=b27Level(r.act,r.bd,r.jc,r.cc);
+    return '<tr'+(r.sum?' class="sum"':'')+'>'
+      + '<td class="name"><span class="dot" style="background:'+r.color+'"></span>'+escHtml(r.name)+'</td>'
+      + '<td class="num">'+b27Fmt(r.bd)+'</td><td class="num">'+b27Fmt(r.jc)+'</td><td class="num">'+b27Fmt(r.cc)+'</td>'
+      + '<td class="num strong">'+b27Fmt(r.act)+'</td>'
+      + '<td class="rate">'+b27Pill(p)+'</td>'
+      + '<td class="bdg"><span class="b27-pill '+lv.cls+'">'+lv.lvl+'</span></td>'
+      + '<td class="bdg"><b>'+lv.lv+'</b></td></tr>';
+  }).join('');
+  html+='<section class="b27-card"><div class="b27-card-head"><h2><span class="no">3</span>年度达成总览</h2>'
+      + '<span class="b27-hint">全年实际 vs 保底 / 基础 / 冲刺三档预算 · 达成档位对应绩效分 0.6 / 0.8 / 1.0 / 1.2</span></div>'
+      + '<div class="b27-tbl-wrap"><table class="b27-grid year"><thead>'+yh+'</thead><tbody>'+yb+'</tbody></table></div>'
+      + '<div class="b27-legend">'
+      + '<span class="lg"><span class="sw" style="background:#e3f4e8;border:1px solid #157347"></span>达标（≥ 100%）</span>'
+      + '<span class="lg"><span class="sw" style="background:#fff3d6;border:1px solid #9a6200"></span>接近（80% ~ 99%）</span>'
+      + '<span class="lg"><span class="sw" style="background:#fde8e8;border:1px solid #b42318"></span>落后（&lt; 80%）</span>'
+      + '<span class="lg">✎ 手工填写的实际</span>'
+      + '</div></section>';
+  html+='<div class="b27-foot">'
+      + '<b>数据口径</b>：预算＝《外贸组 2027 年目标明细》保底 / 基础 / 冲刺三档（按项目小计；原表写作「郎丰」，这里统一写「朗丰」）；实际＝自动汇总收款流水明细（朗格斯 / 凡适，人民币，1 美元≈6.8 元）＋ 手工填写（朗丰，以及需要覆盖的月份）。<br>'
+      + '<b>计算公式</b>：完成率 ＝ 实际 ÷ 所选口径目标；达成档位按绩效规则：低于保底 0.6 ｜ 保底~基础 0.8 ｜ 基础~冲刺 1.0 ｜ 完成冲刺 1.2。<br>'
+      + '<b>操作</b>：点月度表里任意「实际」格 → 填 / 改该月实际（带 ✎ 表示手工值，弹窗里点「恢复自动 / 清空」回到自动汇总）；「编辑预算」按档位改 12 个月预算；原数据看板（按业务员明细 / 录入 / 导入导出 / 曲线）折叠在最下方「2026 年业绩执行记录」。</div>';
+  html+='</div>';
+  box.innerHTML=html;
+}
+function b27SetBasis(k){
+  if(k!=='baodi' && k!=='jichu' && k!=='chongci') return;
+  b27Cfg().basis=k; saveAll(); b27Render();
+}
+function b27PaintBudget(){
+  const tier=(b27BdgTier==='baodi'||b27BdgTier==='jichu'||b27BdgTier==='chongci') ? b27BdgTier : 'jichu';
+  let h='<table class="b27-bdg-tbl"><thead><tr><th>项目</th>';
+  for(let m=1;m<=12;m++) h+='<th>'+m+'月</th>';
+  h+='<th>年合计</th></tr></thead><tbody>';
+  B27_PROJECTS.forEach(p=>{
+    const arr=b27BudgetArr(p.key,tier);
+    h+='<tr><td class="pj"><span class="dot" style="background:'+p.color+'"></span>'+escHtml(p.name)+'</td>';
+    for(let m=0;m<12;m++) h+='<td><input type="number" step="0.1" inputmode="decimal" class="b27-bdg-in" data-b27-bdg="'+p.key+'" data-m="'+m+'" value="'+(arr[m]||0)+'" placeholder="0" oninput="b27BdgSum()"></td>';
+    h+='<td class="sum" data-b27-bdgsum="'+p.key+'">'+b27Fmt(b27sum(arr))+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById('b27BdgBody').innerHTML=h;
+}
+function b27BdgSum(){
+  const body=document.getElementById('b27BdgBody'); if(!body) return;
+  B27_PROJECTS.forEach(p=>{
+    let s=0;
+    body.querySelectorAll('input[data-b27-bdg="'+p.key+'"]').forEach(inp=>{ s+=Math.max(0,dNum(inp.value)); });
+    const td=body.querySelector('[data-b27-bdgsum="'+p.key+'"]');
+    if(td) td.textContent=b27Fmt(s);
+  });
+}
+function b27OpenBudget(){
+  b27BdgTier=b27Basis();
+  document.getElementById('b27BdgTier').value=b27BdgTier;
+  b27PaintBudget();
+  document.getElementById('modalB27Bdg').style.display='flex';
+}
+function b27BdgTierChange(){
+  b27BdgTier=document.getElementById('b27BdgTier').value;
+  b27PaintBudget();
+}
+function b27SaveBudget(){
+  const tier=document.getElementById('b27BdgTier').value;
+  if(tier!=='baodi' && tier!=='jichu' && tier!=='chongci'){ showToast('请选择预算档位'); return; }
+  const c=b27Cfg();
+  const vals={};
+  document.querySelectorAll('#b27BdgBody input[data-b27-bdg]').forEach(inp=>{
+    const pk=inp.getAttribute('data-b27-bdg');
+    const m=parseInt(inp.getAttribute('data-m'),10);
+    if(!vals[pk]) vals[pk]=[]; for(let i=0;i<12;i++){ if(vals[pk][i]===undefined) vals[pk][i]=0; }
+    if(m>=0 && m<12) vals[pk][m]=Math.max(0, Math.round(dNum(inp.value)*100)/100);
+  });
+  let n=0;
+  B27_PROJECTS.forEach(p=>{
+    if(!vals[p.key] || vals[p.key].length!==12) return;
+    if(!c.budget[p.key] || typeof c.budget[p.key]!=='object') c.budget[p.key]={};
+    c.budget[p.key][tier]=vals[p.key];
+    n++;
+  });
+  if(!n){ showToast('没读到预算表格，请重试'); return; }
+  saveAll(); closeModal('modalB27Bdg'); b27Render();
+  showToast('✓ 2027 年「'+b27TierName(tier)+'」预算已保存（'+n+' 个项目 × 12 个月）','success');
+}
+function b27ResetBudget(){
+  const c=b27Cfg(); c.budget={};
+  saveAll(); b27PaintBudget(); b27Render(); closeModal('modalB27Bdg');
+  showToast('已恢复默认预算（《外贸组 2027 年目标明细》三档）','info');
+}
+function b27OpenActual(pk,m){
+  const ps=document.getElementById('b27ActProj'), ms=document.getElementById('b27ActMonth');
+  if(ps.options.length===0){
+    ps.innerHTML=B27_PROJECTS.map(p=>'<option value="'+p.key+'">'+escHtml(p.name)+'</option>').join('');
+    let mh=''; for(let i=0;i<12;i++) mh+='<option value="'+i+'">'+(i+1)+' 月</option>';
+    ms.innerHTML=mh;
+  }
+  ps.value=pk||'lf';
+  let mi=(m==null) ? (new Date().getMonth()) : parseInt(m,10);
+  if(!(mi>=0 && mi<12)) mi=0;
+  ms.value=String(mi);
+  b27ActRefresh();
+  document.getElementById('modalB27Act').style.display='flex';
+}
+function b27ActRefresh(){
+  const pk=document.getElementById('b27ActProj').value;
+  const m=parseInt(document.getElementById('b27ActMonth').value,10);
+  const mi=(m>=0 && m<12)?m:0;
+  const p=B27_PROJECTS.find(x=>x.key===pk)||B27_PROJECTS[0];
+  const cur=b27ActualOf(pk,mi);
+  const auto=b27AutoActual(pk,mi);
+  document.getElementById('modalB27ActTitle').textContent='录入实际完成 · '+p.name+' · '+B27_YEAR+' 年 '+(mi+1)+' 月';
+  const valEl=document.getElementById('b27ActVal');
+  valEl.value = cur.src==='manual' ? (Math.round(cur.v*100)/100) : '';
+  valEl.placeholder = auto ? ('自动值 '+b27Fmt(auto.v)) : '0';
+  let t='';
+  if(auto){
+    t='⚡ 自动汇总（来自收款流水明细）：<b>'+b27Fmt(auto.v)+' 万元</b>（'+auto.n+' 组记录，按 1 美元≈6.8 元换算）。<br>留空 = 用自动值；填了数字 = 手工覆盖（表格里带 ✎），自动值变化不会覆盖你填的数。';
+  } else {
+    t='这个项目没有自动数据来源（朗丰不在收款流水看板里），请直接填实际完成（<b>万元</b>）。<br>保存后月度 / 季度 / 年度表和 KPI 卡一起更新。';
+  }
+  document.getElementById('b27ActHint').innerHTML=t;
+  document.getElementById('btnB27ActAuto').style.display = cur.src==='manual' ? '' : 'none';
+}
+function b27SaveActual(){
+  const pk=document.getElementById('b27ActProj').value;
+  const m=parseInt(document.getElementById('b27ActMonth').value,10);
+  const mi=(m>=0 && m<12)?m:0;
+  const raw=String(document.getElementById('b27ActVal').value).trim();
+  const c=b27Cfg();
+  const k=pk+'|'+mi;
+  if(raw==='') delete c.actual[k];
+  else c.actual[k]=Math.max(0, Math.round(dNum(raw)*100)/100);
+  saveAll(); closeModal('modalB27Act'); b27Render();
+  const p=B27_PROJECTS.find(x=>x.key===pk)||{name:pk};
+  showToast('✓ 已保存 '+p.name+' '+B27_YEAR+' 年 '+(mi+1)+' 月实际'+(raw===''?'（已恢复自动）':('：'+b27Fmt(dNum(raw))+' 万元')),'success');
+}
+function b27ClearActual(){
+  const pk=document.getElementById('b27ActProj').value;
+  const m=parseInt(document.getElementById('b27ActMonth').value,10);
+  const mi=(m>=0 && m<12)?m:0;
+  const c=b27Cfg();
+  delete c.actual[pk+'|'+mi];
+  saveAll(); b27ActRefresh(); b27Render();
+  showToast('已恢复自动 / 清空该月手工值','info');
+}
 function renderDash(){
   const box=document.getElementById('dashContent');
+  b27Render();
   if(!box) return;
   planInvalidateAuto();
   const years=planYearList();
